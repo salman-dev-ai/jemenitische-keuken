@@ -43,8 +43,8 @@ return [
         'secondary' => 'Secundaire navigatie',
         'mobile' => 'Mobiel menu',
         'toggleMenu' => 'Menu openen of sluiten',
-        'galleryHeritage' => 'Galerij & Erfgoed',
-        'restaurantInfo' => 'Restaurantinformatie',
+        'galleryHeritage' => 'Galerij',
+        'restaurantInfo' => 'informatie',
 
         // Serviceknoppen in de header
         'whatsapp' => 'WhatsApp',

@@ -45,8 +45,8 @@ return [
         'mobile' => 'Mobile menu',
         'toggleMenu' => 'Open or close menu',
 
-        'galleryHeritage' => 'Gallery & Heritage',
-        'restaurantInfo' => 'Restaurant information',
+        'galleryHeritage' => 'Gallery',
+        'restaurantInfo' => 'information',
 
         // Header service buttons
         'whatsapp' => 'WhatsApp',

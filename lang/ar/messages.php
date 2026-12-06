@@ -47,7 +47,7 @@ return [
         'mobile' => 'قائمة الجوال',
         'toggleMenu' => 'فتح أو إغلاق القائمة',
 
-        'galleryHeritage' => 'معرضنا وتراثنا',
+        'galleryHeritage' => 'معرضنا',
         'restaurantInfo' => 'معلومات المطعم',
 
         // أزرار خدمات الهيدر

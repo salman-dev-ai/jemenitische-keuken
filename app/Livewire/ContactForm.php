@@ -15,7 +15,7 @@ class ContactForm extends Component
     public string $email = '';
 
     #[Validate('nullable|string|max:30')]
-    public string $phone = '';
+    public string $whatsapp = '';
 
     #[Validate('required|string|in:inquiry,event,catering')]
     public string $subject = 'inquiry';
@@ -39,7 +39,7 @@ class ContactForm extends Component
             return null;
         }
 
-        $this->reset(['name', 'email', 'phone', 'subject', 'message']);
+        $this->reset(['name', 'email', 'whatsapp', 'subject', 'message']);
         $this->subject = 'inquiry';
 
         return $url;
@@ -68,8 +68,8 @@ class ContactForm extends Component
         if (! empty($v['email'])) {
             $lines[] = "البريد: {$v['email']}";
         }
-        if (! empty($v['phone'])) {
-            $lines[] = "الهاتف: {$v['phone']}";
+        if (! empty($v['whatsapp'])) {
+            $lines[] = "الهاتف/واتساب: {$v['whatsapp']}";
         }
 
         $lines[] = 'نوع الاستفسار: '.__('messages.contact.form.subjects.'.$v['subject']);
