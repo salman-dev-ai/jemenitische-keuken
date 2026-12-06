@@ -118,7 +118,7 @@ return [
         'addToCart' => 'In winkelmandje',
         'cartReady' => 'Uw koninklijke winkelwagen is klaar',
         'total' => 'Totaal',
-        'checkout' => 'Afrekenen & Nu boeken',
+        'checkout' => 'Bestelling afronden',
         'cart' => 'Uw winkelwagen & Reservering',
         'items' => 'geselecteerde items',
         'emptyText' => 'U heeft nog geen gerechten aan uw feestmaal toegevoegd.',
@@ -186,7 +186,7 @@ return [
         'delivery' => 'Bezorging aan huis 🚚',
 
         'orderTotal' => 'Totaal orderbedrag:',
-        'confirmReservation' => 'Bevestig reservering & Ontvang WhatsApp-melding',
+        'confirmReservation' => 'Bestelling bevestigen',
         'processingReservation' => 'Reservering registreren en WhatsApp-gegevens verzenden...',
         'smsNotice' => 'Een kopie van uw bestelling wordt voor bevestiging naar uw WhatsApp verzonden',
         'requestsPlaceholderMenu' => 'Voorbeeld: Bereid alsjeblieft Adeni-thee, of er is een notenallergie...',

@@ -24,6 +24,7 @@ class PayProService
 
     /** عميل PayPro بمفتاح المطعم (أو مفتاح مُمرَّر عند الاختبار قبل الحفظ). */
     public function client(?string $apiKey = null): Client
+    // public function client(?string $apiKey = null): object
     {
         $apiKey ??= RestaurantSetting::current()->paypro_api_key;
 

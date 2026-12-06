@@ -120,7 +120,7 @@ return [
         'addToCart' => 'Add to Cart',
         'cartReady' => 'Your royal cart is ready',
         'total' => 'Total',
-        'checkout' => 'Checkout & Book Now',
+        'checkout' => 'Complete Order',
         'cart' => 'Your Cart & Reservation',
         'items' => 'selected items',
         'emptyText' => "You haven't added any dishes to your feast yet.",
@@ -188,7 +188,7 @@ return [
         'delivery' => 'Home Delivery 🚚',
 
         'orderTotal' => 'Total Order Amount:',
-        'confirmReservation' => 'Confirm Reservation & Receive WhatsApp Notification',
+        'confirmReservation' => 'Confirm Order',
         'processingReservation' => 'Registering reservation and sending WhatsApp details...',
         'smsNotice' => 'A copy of your order will be sent to your WhatsApp for confirmation',
         'requestsPlaceholderMenu' => 'Example: Please prepare Adeni tea, or there is a nut allergy...',

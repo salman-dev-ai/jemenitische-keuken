@@ -43,7 +43,7 @@
     <x-section-divider />
 
     {{-- Reservation section --}}
-    <section id="reservation" class="px-10">
+    <section id="reservation" class="px-0">
         <livewire:reservation-form />
     </section>
 
