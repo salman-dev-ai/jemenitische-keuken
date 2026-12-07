@@ -11,7 +11,7 @@ use Illuminate\Contracts\View\View;
 
 class PaymentReturnController extends Controller
 {
-    public function __invoke(string $locale, Order $order, PayProService $payments): View
+    public function __invoke(Order $order, PayProService $payments): View
     {
         $payment = $order->payments()->latest('id')->first();
 

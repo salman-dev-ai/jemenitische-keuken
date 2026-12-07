@@ -107,9 +107,10 @@ trait ValidatesCheckout
                     OrderType::PREORDER->value,
                     OrderType::DELIVERY->value,
                 ]),
-
-                'payment_choice' => ['required', 'string', Rule::in($allowedPayments)],
             ],
+
+            // ─── طريقة الدفع ───
+            'payment_choice' => ['required', 'string', Rule::in($allowedPayments)],
         ];
     }
 

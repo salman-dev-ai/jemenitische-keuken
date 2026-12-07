@@ -193,7 +193,7 @@ return [
 
         'orderTotal' => 'المجموع الإجمالي للطلب:',
         'confirmReservation' => 'تأكيد الطلب',
-        'processingReservation' => 'جاري تسجيل الحجز وإرسال تفاصيل واتساب...',
+        'processingReservation' => 'جاري معالجة طلبك...',
         'smsNotice' => 'سيتم إرسال نسخة من طلبك إلى رقم الواتساب الخاص بك للتأكيد',
         'requestsPlaceholderMenu' => 'مثال: نرجو تجهيز شاي عدني، أو وجود حساسية من المكسرات...',
 

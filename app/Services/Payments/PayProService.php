@@ -23,8 +23,7 @@ class PayProService
     // ───────────── الاتصال ─────────────
 
     /** عميل PayPro بمفتاح المطعم (أو مفتاح مُمرَّر عند الاختبار قبل الحفظ). */
-    public function client(?string $apiKey = null): Client
-    // public function client(?string $apiKey = null): object
+    public function client(?string $apiKey = null): object
     {
         $apiKey ??= RestaurantSetting::current()->paypro_api_key;
 
@@ -57,7 +56,10 @@ class PayProService
             $client->payments->list(['limit' => 1]); // اختبار المفتاح
         } catch (ApiErrorException $e) {
             report($e);
-            throw new PaymentException('مفتاح PayPro غير صحيح أو لا يملك الصلاحية.');
+            throw new PaymentException('رفض PayPro الطلب: '.$e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+            throw new PaymentException('تعذّر الاتصال بـ PayPro من الخادم: '.class_basename($e).' — '.$e->getMessage());
         }
 
         $settings = RestaurantSetting::current();
@@ -74,6 +76,9 @@ class PayProService
         } catch (ApiErrorException $e) {
             report($e);
             throw new PaymentException('تعذّر إنشاء Webhook في حساب PayPro.');
+        } catch (\Throwable $e) {
+            report($e);
+            throw new PaymentException('تعذّر الاتصال بـ PayPro من الخادم: '.class_basename($e).' — '.$e->getMessage());
         }
 
         $settings->update([

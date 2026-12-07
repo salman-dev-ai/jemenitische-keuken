@@ -187,7 +187,7 @@ return [
 
         'orderTotal' => 'Totaal orderbedrag:',
         'confirmReservation' => 'Bestelling bevestigen',
-        'processingReservation' => 'Reservering registreren en WhatsApp-gegevens verzenden...',
+        'processingReservation' => 'Uw bestelling wordt verwerkt...',
         'smsNotice' => 'Een kopie van uw bestelling wordt voor bevestiging naar uw WhatsApp verzonden',
         'requestsPlaceholderMenu' => 'Voorbeeld: Bereid alsjeblieft Adeni-thee, of er is een notenallergie...',
 

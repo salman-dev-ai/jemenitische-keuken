@@ -306,14 +306,14 @@
 
             @if ($cashOn)
                 <label class="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 cursor-pointer">
-                    <input type="radio" value="cash" wire:model.live="payment_choice" class="h-4 w-4 text-[#E07513]">
+                    <input type="radio" name="payment_choice" value="cash" wire:model.live="payment_choice" class="h-4 w-4 text-[#E07513]">
                     <span class="text-sm font-semibold text-stone-700">{{ $payText['cash'][$pl] }}</span>
                 </label>
             @endif
 
             @if ($onlineOn)
                 <label class="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 cursor-pointer">
-                    <input type="radio" value="online" wire:model.live="payment_choice" class="h-4 w-4 text-[#E07513]">
+                    <input type="radio" name="payment_choice" value="online" wire:model.live="payment_choice" class="h-4 w-4 text-[#E07513]">
                     <span class="text-sm font-semibold text-stone-700">{{ $payText['online'][$pl] }}</span>
                 </label>
             @endif

@@ -189,7 +189,7 @@ return [
 
         'orderTotal' => 'Total Order Amount:',
         'confirmReservation' => 'Confirm Order',
-        'processingReservation' => 'Registering reservation and sending WhatsApp details...',
+        'processingReservation' => 'Processing your order...',
         'smsNotice' => 'A copy of your order will be sent to your WhatsApp for confirmation',
         'requestsPlaceholderMenu' => 'Example: Please prepare Adeni tea, or there is a nut allergy...',
 

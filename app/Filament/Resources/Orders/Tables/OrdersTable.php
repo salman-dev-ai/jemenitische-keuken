@@ -121,13 +121,16 @@ class OrdersTable
                     ->icon('lucide-check')
                     ->color('success')
                     ->hidden(fn (Order $record) => $record->status === OrderStatus::COMPLETED)
-                    ->action(fn (Order $record) => $record->update([
-                        'status' => OrderStatus::COMPLETED,
-                        'payment_status' => 'paid',
+                    ->action(function (Order $record): void {
+                        $data = ['status' => OrderStatus::COMPLETED];
 
-                    ])
+                        // الطلب الإلكتروني تحدده PayPro وحدها. النقدي فقط يُعلَّم مدفوعاً يدوياً
+                        if (! $record->payments()->exists() && $record->payment_status !== 'refunded') {
+                            $data['payment_status'] = 'paid';
+                        }
 
-                    ),
+                        $record->update($data);
+                    }),
                 // زر الاسترداد
                 Action::make('refund')
                     ->label('استرداد')

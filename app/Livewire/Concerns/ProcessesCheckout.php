@@ -11,9 +11,11 @@ use App\Exceptions\OrderException;
 use App\Exceptions\PaymentException;
 use App\Models\Order;
 use App\Models\RestaurantSetting;
+use App\Models\User;
 use App\Services\OrderService;
 use App\Services\Payments\PayProService;
 use App\Services\ReservationService;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -216,11 +218,24 @@ trait ProcessesCheckout
 
                     $checkoutUrl = $payments->createPayment($order, $returnUrl, $returnUrl)->checkout_url;
                 } catch (PaymentException $e) {
-                    // الدفعة لم تبدأ: نُلغي الطلب بصمت (بدون إشعار للمدير) ونُبقي السلة
+                    report($e);
+
+                    // الدفعة لم تبدأ: نُلغي الطلب ونُبقي السلة
                     Order::withoutEvents(fn () => $order->update([
                         'status' => OrderStatus::CANCELLED,
                         'payment_status' => PaymentStatus::FAILED->value,
                     ]));
+
+                    // أبلغ الإدارة (PayPro متعطل مثلاً أو المفتاح انتهى)
+                    try {
+                        Notification::make()
+                            ->title('تعذّر بدء دفع إلكتروني')
+                            ->body('الطلب '.$order->order_number.' أُلغي تلقائياً. السبب: '.$e->getMessage())
+                            ->danger()
+                            ->sendToDatabase(User::query()->role(['super_admin', 'admin'])->get());
+                    } catch (\Throwable $notifyError) {
+                        report($notifyError);
+                    }
 
                     $this->dispatch('notify', title: __('messages.order.error_title'), message: $e->getMessage(), type: 'error');
                     $this->addError('general', $e->getMessage());

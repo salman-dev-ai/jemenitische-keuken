@@ -5,7 +5,10 @@ use App\Models\User;
 use App\Notifications\NewOrderPlaced;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 use Spatie\Permission\Models\Role;
+
+Schedule::command('payments:sync-pending')->everyFiveMinutes()->withoutOverlapping();
 
 Artisan::command('debug:notif', function () {
     $this->info('Roles: '.Role::pluck('name')->implode(', '));
