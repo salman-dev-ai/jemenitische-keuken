@@ -232,7 +232,9 @@ trait ProcessesCheckout
                             ->title('تعذّر بدء دفع إلكتروني')
                             ->body('الطلب '.$order->order_number.' أُلغي تلقائياً. السبب: '.$e->getMessage())
                             ->danger()
-                            ->sendToDatabase(User::query()->role(['super_admin', 'admin'])->get());
+                            ->sendToDatabase(User::query()
+                                ->whereHas('roles', fn ($q) => $q->whereIn('name', ['super_admin', 'admin']))
+                                ->get());
                     } catch (\Throwable $notifyError) {
                         report($notifyError);
                     }

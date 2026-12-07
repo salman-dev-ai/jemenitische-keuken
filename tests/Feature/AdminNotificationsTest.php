@@ -7,6 +7,7 @@ use App\Notifications\NewOrderPlaced;
 use App\Notifications\NewReservationCreated;
 use App\Observers\OrderObserver;
 use App\Observers\ReservationObserver;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Role;
 
@@ -34,12 +35,26 @@ test('admins are notified when a reservation is created', function () {
     Notification::assertSentTo($this->admin, NewReservationCreated::class);
 });
 
-test('no notification is sent when an admin creates an order manually', function () {
-    $this->actingAs($this->admin);
+test('no notification is sent when an order is created from the admin panel', function () {
+    // محاكاة طلب من لوحة الإدارة (path يبدأ بـ admin/)
+    $this->app->instance('request', Request::create('/admin/orders', 'POST'));
 
     $order = Order::factory()->create();
 
     (new OrderObserver)->created($order);
 
     Notification::assertNothingSent();
+});
+
+test('notification is sent for customer-facing orders even if admin is logged in', function () {
+    $this->actingAs($this->admin);
+
+    // الطلب ليس من لوحة الإدارة (مسار الواجهة العامة)
+    $this->app->instance('request', Request::create('/nl/menu', 'POST'));
+
+    $order = Order::factory()->create();
+
+    (new OrderObserver)->created($order);
+
+    Notification::assertSentTo($this->admin, NewOrderPlaced::class);
 });

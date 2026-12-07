@@ -20,11 +20,20 @@ trait NotifiesAdmins
     protected function notifyAdmins(Notification $notification): void
     {
         try {
-            if (auth()->user()?->hasAnyRole(self::NOTIFIED_ROLES)) {
+            // نتخطى الإشعار فقط إذا أُنشئ السجل من داخل لوحة الإدارة
+            // (أدمن ينشئ/يعدّل سجلاً يدوياً). أما طلبات العملاء من الواجهة
+            // فيُرسل الإشعار دائماً، حتى لو كان الأدمن هو من يختبرها.
+            // ملاحظة: لا يمكن الاعتماد على auth()->user() لأن Filament
+            // يستخدم نفس guard الافتراضي للواجهة ولوحة الإدارة.
+            if (request()?->is('admin/*')) {
                 return;
             }
 
-            $admins = User::query()->role(self::NOTIFIED_ROLES)->get();
+            // استخدام whereHas بدلاً من role() لأن role() يرمي استثناءً
+            // إن كان أي دور من المصفوفة غير موجود في قاعدة البيانات.
+            $admins = User::query()
+                ->whereHas('roles', fn ($q) => $q->whereIn('name', self::NOTIFIED_ROLES))
+                ->get();
 
             if ($admins->isNotEmpty()) {
                 NotificationFacade::send($admins, $notification);

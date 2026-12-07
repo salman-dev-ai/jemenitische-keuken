@@ -25,3 +25,4 @@ yarn-error.log
 
 .info.md
  
+app/Observers/Concerns/laravel.log
