@@ -30,7 +30,7 @@
      aria-label="{{ __('messages.nav.primary') }}">
     <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-bold text-gray-700 sm:gap-x-6 sm:text-sm lg:gap-x-8">
 
-        {{-- أقسام الصفحة الرئيسية: الرئيسية / معلومات / معرض الصور وتراثنا / تواصل --}}
+        {{-- أقسام الصفحة الرئيسية: الرئيسية / معرض الصور / تواصل / معلومات --}}
         @foreach ($sections as $id => $labelKey)
             <li>
                 <a href="{{ route('home') }}#{{ $id }}"

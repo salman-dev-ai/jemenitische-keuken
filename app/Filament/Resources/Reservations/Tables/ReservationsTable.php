@@ -69,6 +69,15 @@ class ReservationsTable
                 EditAction::make(),
                 DeleteAction::make(),
 
+                // 🖨️ طباعة فاتورة/تأكيد الحجز (الهولندية) — تُفتح في تبويب جديد
+                // وتُشغِّل نافذة الطباعة تلقائياً على الطابعة المربوطة بالكمبيوتر.
+                Action::make('print_invoice')
+                    ->label('طباعة الفاتورة')
+                    ->icon('lucide-printer')
+                    ->color('gray')
+                    ->url(fn (Reservation $record): string => route('filament.admin.invoices.reservation', $record))
+                    ->openUrlInNewTab(),
+
                 Action::make('confirm')
                     ->label('تأكيد')
                     ->icon('lucide-circle-check')

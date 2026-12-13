@@ -116,6 +116,15 @@ class OrdersTable
             ->recordActions([
                 EditAction::make(),
 
+                // 🖨️ طباعة فاتورة الطلب (الهولندية) — تُفتح في تبويب جديد
+                // وتُشغِّل نافذة الطباعة تلقائياً على الطابعة المربوطة بالكمبيوتر.
+                Action::make('print_invoice')
+                    ->label('طباعة الفاتورة')
+                    ->icon('lucide-printer')
+                    ->color('gray')
+                    ->url(fn (Order $record): string => route('filament.admin.invoices.order', $record))
+                    ->openUrlInNewTab(),
+
                 Action::make('complete')
                     ->label('إكتمل')
                     ->icon('lucide-check')

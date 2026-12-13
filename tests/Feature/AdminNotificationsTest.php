@@ -9,6 +9,7 @@ use App\Observers\OrderObserver;
 use App\Observers\ReservationObserver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -57,4 +58,86 @@ test('notification is sent for customer-facing orders even if admin is logged in
     (new OrderObserver)->created($order);
 
     Notification::assertSentTo($this->admin, NewOrderPlaced::class);
+});
+
+test('the unread orders count endpoint returns the number of unread new-order notifications', function () {
+    $this->actingAs($this->admin);
+
+    $this->admin->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => NewOrderPlaced::class,
+        'data' => ['format' => 'filament'],
+        'read_at' => null,
+    ]);
+
+    $this->getJson(route('filament.admin.notifications.unread-orders-count'))
+        ->assertOk()
+        ->assertJson(['count' => 1]);
+});
+
+test('the unread orders count endpoint ignores read notifications', function () {
+    $this->actingAs($this->admin);
+
+    $this->admin->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => NewOrderPlaced::class,
+        'data' => ['format' => 'filament'],
+        'read_at' => now(),
+    ]);
+
+    $this->getJson(route('filament.admin.notifications.unread-orders-count'))
+        ->assertOk()
+        ->assertJson(['count' => 0]);
+});
+
+test('the unread count endpoint includes new reservation notifications', function () {
+    $this->actingAs($this->admin);
+
+    $this->admin->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => NewReservationCreated::class,
+        'data' => ['format' => 'filament'],
+        'read_at' => null,
+    ]);
+
+    $this->getJson(route('filament.admin.notifications.unread-orders-count'))
+        ->assertOk()
+        ->assertJson(['count' => 1]);
+});
+
+test('the unread count endpoint combines order and reservation notifications', function () {
+    $this->actingAs($this->admin);
+
+    $this->admin->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => NewOrderPlaced::class,
+        'data' => ['format' => 'filament'],
+        'read_at' => null,
+    ]);
+
+    $this->admin->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => NewReservationCreated::class,
+        'data' => ['format' => 'filament'],
+        'read_at' => null,
+    ]);
+
+    $this->getJson(route('filament.admin.notifications.unread-orders-count'))
+        ->assertOk()
+        ->assertJson(['count' => 2]);
+});
+
+test('the unread orders count endpoint requires authentication', function () {
+    $this->getJson(route('filament.admin.notifications.unread-orders-count'))
+        ->assertUnauthorized();
+});
+
+test('the admin panel loads the new-order sound alert', function () {
+    $this->withoutVite();
+    $this->actingAs($this->admin);
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('fi-new-order-sound', false)
+        ->assertSee('sounds/new-order.wav', false);
 });

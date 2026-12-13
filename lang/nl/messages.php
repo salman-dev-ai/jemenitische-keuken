@@ -433,6 +433,7 @@ return [
             'pickup' => 'Afhalen',
             'dine_in' => 'Ter plaatse eten',
             'preorder' => 'Voorbestelling bij reservering',
+            'delivery' => 'Bezorging',
         ],
         'reservation_status' => [
             'pending' => 'In afwachting van bevestiging',

@@ -2,6 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\InvoiceController;
+use App\Models\User;
+use App\Notifications\NewOrderPlaced;
+use App\Notifications\NewReservationCreated;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -13,9 +18,11 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
@@ -47,6 +54,31 @@ class AdminPanelProvider extends PanelProvider
 
             ->databaseNotifications()
             ->databaseNotificationsPolling('1s')
+
+            // نقطة نهاية محمية بجلسة المدير: عدد إشعارات الطلبات والحجوزات
+            // الجديدة غير المقروءة — يستعلم عنها الواجهة دورياً لتشغيل التنبيه
+            // الصوتي عند وصول طلب أو حجز جديد.
+            ->authenticatedRoutes(function (): void {
+                Route::get('notifications/unread-orders-count', function (): JsonResponse {
+                    $user = Filament::auth()->user();
+
+                    return response()->json([
+                        'count' => $user instanceof User
+                            ? $user->unreadNotifications()
+                                ->whereIn('type', [NewOrderPlaced::class, NewReservationCreated::class])
+                                ->count()
+                            : 0,
+                    ]);
+                })->name('notifications.unread-orders-count');
+
+                // صفحات فاتورة قابلة للطباعة (بالهولندية) للطلب والحجز.
+                // تُفتح من زر «طباعة الفاتورة» في جدولي الطلبات والحجوزات.
+                Route::get('invoices/orders/{order}', [InvoiceController::class, 'order'])
+                    ->name('invoices.order');
+
+                Route::get('invoices/reservations/{reservation}', [InvoiceController::class, 'reservation'])
+                    ->name('invoices.reservation');
+            })
 
             // ─────────────────────────────────────────────
             // 2) الهوية البصرية (Branding)
@@ -155,6 +187,12 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.admin-header.view-user-app-button'),
+            )
+
+            // تنبيه صوتي عند وصول طلب جديد (يُحمَّل في نهاية الصفحة)
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn () => view('filament.new-order-sound'),
             );
     }
 }

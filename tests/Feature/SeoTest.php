@@ -67,6 +67,26 @@ it('uses the restaurant meta overrides from the admin panel on the home page', f
         ->assertSee('content="Beschrijving uit het dashboard."', false);
 });
 
+it('renders the google site verification meta tag when set in the admin panel', function () {
+    RestaurantSetting::current()->update([
+        'google_site_verification' => 'google-verification-token-123',
+    ]);
+
+    $this->get('/nl')
+        ->assertOk()
+        ->assertSee('<meta name="google-site-verification" content="google-verification-token-123">', false);
+});
+
+it('omits the google site verification meta tag when it is empty', function () {
+    RestaurantSetting::current()->update([
+        'google_site_verification' => null,
+    ]);
+
+    $this->get('/nl')
+        ->assertOk()
+        ->assertDontSee('google-site-verification', false);
+});
+
 it('falls back to the language-file meta on the secondary pages', function () {
     $this->get('/nl/restaurant-info')
         ->assertOk()

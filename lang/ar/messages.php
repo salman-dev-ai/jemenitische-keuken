@@ -47,8 +47,8 @@ return [
         'mobile' => 'قائمة الجوال',
         'toggleMenu' => 'فتح أو إغلاق القائمة',
 
-        'galleryHeritage' => 'معرضنا',
-        'restaurantInfo' => 'معلومات المطعم',
+        'galleryHeritage' => 'معرض الصور',
+        'restaurantInfo' => 'معلومات',
 
         // أزرار خدمات الهيدر
         'whatsapp' => 'واتساب',

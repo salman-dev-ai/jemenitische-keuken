@@ -435,6 +435,7 @@ return [
             'pickup' => 'Pickup (Takeaway)',
             'dine_in' => 'Dine-in',
             'preorder' => 'Pre-order with Reservation',
+            'delivery' => 'Delivery',
         ],
         'reservation_status' => [
             'pending' => 'Pending Confirmation',
