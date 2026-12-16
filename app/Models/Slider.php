@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\FlushesPublicCache;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class Slider extends Model
 {
+    use FlushesPublicCache;
+
     protected $fillable = [
         'image',
         'eyebrow',
@@ -18,9 +22,9 @@ class Slider extends Model
     protected function casts(): array
     {
         return [
-            'eyebrow'   => 'array',
-            'title'     => 'array',
-            'subtitle'  => 'array',
+            'eyebrow' => 'array',
+            'title' => 'array',
+            'subtitle' => 'array',
             'is_active' => 'boolean',
         ];
     }
@@ -50,5 +54,15 @@ class Slider extends Model
         $value = $this->{$field};
 
         return is_array($value) ? ($value[$locale] ?? null) : $value;
+    }
+
+    /**
+     * مفاتيح كاش الواجهة المتأثّرة بتعديل الشريحة.
+     *
+     * @return array<int, string>
+     */
+    public function publicCacheKeys(): array
+    {
+        return [PublicCache::SLIDERS];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MenuItems\Schemas;
 use App\Models\Allergen;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
+use App\Support\ImageOptimizer;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -101,11 +102,11 @@ class MenuItemForm
                                     ->directory('menu-items')
                                     ->disk('public')
                                     ->maxSize(5120)
-                                    // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
-                                    ->automaticallyResizeImagesMode('contain')
-                                    ->automaticallyResizeImagesToWidth(1200)
-                                    ->automaticallyResizeImagesToHeight(1200)
-                                    ->automaticallyUpscaleImagesWhenResizing(false)
+                                    ->imageResizeMode('contain')
+                                    ->imageResizeTargetWidth('1200')
+                                    ->imageResizeTargetHeight('1200')
+                                    ->imageResizeUpscale(false)
+                                    ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'menu-items'))
                                     ->columnSpanFull(),
 
                             ])

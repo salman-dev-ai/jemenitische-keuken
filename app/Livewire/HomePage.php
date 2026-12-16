@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\OrderOption;
 use App\Models\Slider;
+use App\Support\PublicCache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 use Livewire\Attributes\Lazy;
@@ -16,24 +17,28 @@ class HomePage extends Component
     {
         $loc = app()->getLocale();
 
-        // 1. تجهيز بيانات الشريط المتحرك (الإعلانات)
-        $slides = Slider::where('is_active', true)->get()->map(function ($slide) use ($loc) {
-            return [
-                'image' => asset('storage/'.$slide->image),
-                'eyebrow' => $slide->eyebrow[$loc] ?? $slide->eyebrow['en'] ?? '',
-                'title' => $slide->title[$loc] ?? $slide->title['en'] ?? '',
-                'text' => $slide->subtitle[$loc] ?? $slide->subtitle['en'] ?? '',
-            ];
-        })->toArray(); // حولناها لـ Array ليتعامل معها Alpine.js بسهولة
+        // 1. تجهيز بيانات الشريط المتحرك (الإعلانات) — مع كاش حسب اللغة
+        $slides = PublicCache::remember(PublicCache::SLIDERS, function () use ($loc) {
+            return Slider::where('is_active', true)->get()->map(function ($slide) use ($loc) {
+                return [
+                    'image' => asset('storage/'.$slide->image),
+                    'eyebrow' => $slide->eyebrow[$loc] ?? $slide->eyebrow['en'] ?? '',
+                    'title' => $slide->title[$loc] ?? $slide->title['en'] ?? '',
+                    'text' => $slide->subtitle[$loc] ?? $slide->subtitle['en'] ?? '',
+                ];
+            })->toArray(); // حولناها لـ Array ليتعامل معها Alpine.js بسهولة
+        });
 
-        // 2. تجهيز بيانات قسم اطلب أونلاين
-        $orderOptions = OrderOption::where('is_active', true)->get()->map(function ($option) use ($loc) {
-            return [
-                'key' => $option->icon, // أيقونة Lucide
-                'title' => $option->title[$loc] ?? $option->title['en'] ?? '',
-                'description' => $option->description[$loc] ?? $option->description['en'] ?? '',
-                'image' => asset('storage/'.$option->image),
-            ];
+        // 2. تجهيز بيانات قسم اطلب أونلاين — مع كاش حسب اللغة
+        $orderOptions = PublicCache::remember(PublicCache::ORDER_OPTIONS, function () use ($loc) {
+            return OrderOption::where('is_active', true)->get()->map(function ($option) use ($loc) {
+                return [
+                    'key' => $option->icon, // أيقونة Lucide
+                    'title' => $option->title[$loc] ?? $option->title['en'] ?? '',
+                    'description' => $option->description[$loc] ?? $option->description['en'] ?? '',
+                    'image' => asset('storage/'.$option->image),
+                ];
+            });
         });
 
         // 3. بيانات قسم «من نحن» من ملفات الترجمة

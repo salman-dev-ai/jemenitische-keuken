@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
+use App\Support\PublicCache;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Lazy;
 use Livewire\Attributes\Url;
@@ -23,9 +24,10 @@ class MenuCategories extends Component
     #[Computed]
     public function categories()
     {
-        return MenuCategory::active()
+        return PublicCache::remember(PublicCache::MENU_CATEGORIES, fn () => MenuCategory::active()
             ->withCount(['menuItems' => fn ($q) => $q->available()])
-            ->get();
+            ->orderBy('sort_order')
+            ->get());
     }
 
     #[Computed]

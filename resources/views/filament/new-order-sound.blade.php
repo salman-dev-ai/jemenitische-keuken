@@ -6,7 +6,8 @@
     قصيرة عند زيادة العدد. يعتمد على نقطة نهاية محمية بجلسة المدير:
     filament.admin.notifications.unread-orders-count
 
-    ⚠️ المتصفحات تمنع التشغيل التلقائي قبل أول تفاعل — نُجهّز الصوت عند أول نقرة.
+    ⚠️ المتصفحات تمنع التشغيل التلقائي قبل أول تفاعل — نُجهّز الصوت عند أول نقرة
+    لكن بصمت تام (muted) لئلا يصدر أي نغمة أثناء التفعيل.
     ═══════════════════════════════════════════════════════════════════════════
 --}}
 <audio id="fi-new-order-sound" src="{{ asset('sounds/new-order.wav') }}" preload="auto"></audio>
@@ -25,6 +26,8 @@
 
         const playSound = () => {
             try {
+                // نُلغي الكتم قبل التشغيل الفعلي فقط، فلا تصدر نغمة أثناء تفعيل المتصفح.
+                audio.muted = false;
                 audio.currentTime = 0;
                 audio.play().catch(() => {});
             } catch (error) {
@@ -49,7 +52,9 @@
                 const data = await response.json();
                 const count = Number(data.count ?? 0);
 
-                if (lastCount !== null && count > lastCount) {
+                // نُشغّل النغمة فقط عند زيادة حقيقية في العدد (وصول طلب/حجز جديد فعلاً).
+                // أول قراءة صحيحة تُعتمد كخط أساس ولا تُصدر صوتاً.
+                if (Number.isFinite(count) && lastCount !== null && count > lastCount) {
                     playSound();
                 }
 
@@ -59,15 +64,30 @@
             }
         };
 
-        // تفعيل الصوت عند أول تفاعل من المدير (سياسة التشغيل التلقائي)
+        // تفعيل عنصر الصوت عند أول تفاعل من المدير — بصمت تام (muted).
+        // سياسة التشغيل التلقائي تسمح بتشغيل الصوت المكتوم دون نغمة مسموعة،
+        // ثم نُلغي الكتم عند الحاجة فقط.
         window.addEventListener('pointerdown', () => {
-            const promise = audio.play();
+            try {
+                audio.muted = true;
 
-            if (promise !== undefined) {
-                promise.then(() => {
+                const promise = audio.play();
+
+                if (promise !== undefined) {
+                    promise.then(() => {
+                        audio.pause();
+                        audio.currentTime = 0;
+                        audio.muted = false;
+                    }).catch(() => {
+                        audio.muted = false;
+                    });
+                } else {
                     audio.pause();
                     audio.currentTime = 0;
-                }).catch(() => {});
+                    audio.muted = false;
+                }
+            } catch (error) {
+                audio.muted = false;
             }
         }, { once: true });
 

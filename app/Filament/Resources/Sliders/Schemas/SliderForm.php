@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Sliders\Schemas;
 
+use App\Support\ImageOptimizer;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -90,19 +91,17 @@ class SliderForm
                     ->icon('lucide-settings')
                     ->schema([
                         FileUpload::make('image')
-
                             ->label('صورة الشريحة')
                             ->hintIcon('lucide-image-down')
                             ->image()
                             ->imageEditor()
                             ->directory('sliders')
                             ->disk('public')
-                            // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
-                            ->automaticallyResizeImagesMode('contain')
-                            ->automaticallyResizeImagesToWidth(1920)
-                            ->automaticallyResizeImagesToHeight(1080)
-                            ->automaticallyUpscaleImagesWhenResizing(false)
-
+                            ->imageResizeMode('contain')
+                            ->imageResizeTargetWidth('1920')
+                            ->imageResizeTargetHeight('1080')
+                            ->imageResizeUpscale(false)
+                            ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'sliders', 1920))
                             ->required(),
 
                         Toggle::make('is_active')

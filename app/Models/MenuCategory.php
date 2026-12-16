@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +12,7 @@ use Spatie\Translatable\HasTranslations;
 
 class MenuCategory extends Model
 {
-    use HasFactory, HasTranslations;
+    use FlushesPublicCache, HasFactory, HasTranslations;
 
     public array $translatable = [
         'name',
@@ -114,5 +116,15 @@ class MenuCategory extends Model
         }
 
         return 'غير محدد';
+    }
+
+    /**
+     * مفاتيح كاش الواجهة المتأثّرة بتعديل القسم.
+     *
+     * @return array<int, string>
+     */
+    public function publicCacheKeys(): array
+    {
+        return [PublicCache::MENU_CATEGORIES];
     }
 }

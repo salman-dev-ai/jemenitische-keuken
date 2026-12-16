@@ -1,8 +1,11 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 
 final class GalleryItem extends Model
 {
-    use HasFactory, SoftDeletes;
+    use FlushesPublicCache, HasFactory, SoftDeletes;
 
     protected $table = 'gallery_items';
 
@@ -50,7 +53,7 @@ final class GalleryItem extends Model
     /**
      * @var array<string, array<string, string>>
      */
-    public const   CATEGORIES = [
+    public const CATEGORIES = [
         'mandi' => ['ar' => 'المندي والمظبي', 'en' => 'Mandi & Madhbi', 'nl' => 'Mandi & Madhbi'],
         'pots' => ['ar' => 'الفخاريات الصنعانية', 'en' => 'Sizzling Pots', 'nl' => 'Sanani Steenpotten'],
         'majlis' => ['ar' => 'الديوان والجلسات', 'en' => 'Heritage Majlis', 'nl' => 'Traditionele Majlis'],
@@ -159,5 +162,15 @@ final class GalleryItem extends Model
         return $query
             ->orderBy('sort_order')
             ->latest('created_at');
+    }
+
+    /**
+     * مفاتيح كاش الواجهة المتأثّرة بتعديل عنصر المعرض.
+     *
+     * @return array<int, string>
+     */
+    public function publicCacheKeys(): array
+    {
+        return [PublicCache::GALLERY];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MenuCategories\Schemas;
 
+use App\Support\ImageOptimizer;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -112,9 +113,11 @@ class MenuCategoryForm
                             ->disk('public')
                             // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
                             ->automaticallyResizeImagesMode('contain')
-                            ->automaticallyResizeImagesToWidth(1200)
-                            ->automaticallyResizeImagesToHeight(1200)
+                            ->automaticallyResizeImagesToWidth('1200')
+                            ->automaticallyResizeImagesToHeight('1200')
                             ->automaticallyUpscaleImagesWhenResizing(false)
+                            // تحويل إلى WebP باسم ULID آمن (ASCII) على السيرفر بعد الرفع
+                            ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'menu-categories', 1200, 80, 'image_path'))
                             ->columnSpanFull(), // تأخذ عرضاً كاملاً لسهولة السحب والإفلات والمعاينة
                     ])->columnSpanFull(),
 

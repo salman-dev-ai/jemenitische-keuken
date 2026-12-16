@@ -105,8 +105,8 @@
                                 aria-label="{{ $allergen->localized_name }}">
                                 @if ($allergen->hasImage())
                                     <img src="{{ Storage::disk('public')->url($allergen->image_path) }}"
-                                        alt="{{ $allergen->localized_name }}" loading="lazy"
-                                        class="w-4 h-4 object-contain">
+                                        alt="{{ $allergen->localized_name }}" loading="lazy" decoding="async"
+                                        width="16" height="16" class="w-4 h-4 object-contain">
                                 @elseif ($svgMarkup)
                                     {!! $svgMarkup !!}
                                 @else

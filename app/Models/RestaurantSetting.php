@@ -37,6 +37,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Once;
 use Spatie\Translatable\HasTranslations;
 
 class RestaurantSetting extends Model
@@ -131,44 +132,58 @@ class RestaurantSetting extends Model
 
     /**
      * 🎬 أحداث النموذج — إبطال Cache تلقائياً عند أي تعديل.
+     *
+     * نُبطل طبقتين:
+     *  1. كاش التخزين (Cache store) — للطلبات القادمة.
+     *  2. الـ memo داخل الطلب الحالي (once) — حتى لا يقرأ طلب لوحة التحكم
+     *     قيمة قديمة بعد الحفظ (Filament يعيد بناء النموذج في نفس الطلب).
      */
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('restaurant_settings'));
-        static::deleted(fn () => Cache::forget('restaurant_settings'));
+        $invalidate = static function (): void {
+            Cache::forget('restaurant_settings');
+            Once::flush();
+        };
+
+        static::saved($invalidate);
+        static::deleted($invalidate);
     }
 
     /**
-     * 📥 جلب الصف الوحيد (Singleton) مع Cache دائم.
+     * 📥 جلب الصف الوحيد (Singleton) مع Cache دائم + memo داخل الطلب.
      *
-     * - يُنشئ صفاً افتراضياً إذا لم يوجد.
-     * - Cache يُبطَّل تلقائياً عند أي تعديل.
+     * - `once()` يُخزّن الكائن داخل الطلب الواحد فقط (WeakMap) فلا تُقرأ الإعدادات
+     *   من مخزن الكاش أكثر من مرة لكل طلب — دون أي كتابة في قاعدة البيانات.
+     * - يُصفَّر تلقائياً بين الطلبات (Octane) والاختبارات (Once::flush في tearDown).
+     * - Cache يُبطَّل تلقائياً عند أي تعديل (انظر booted).
      * - يعيد دائماً كائن RestaurantSetting (لا null أبداً).
      */
     public static function current(): self
     {
-        return Cache::rememberForever('restaurant_settings', function () {
-            // ⚠️ لا نبحث عن id محدد: الصف الأصلي يُنشأ بـ auto-increment (id != 1)،
-            //    ولأن id ليس في $fillable كان firstOrCreate يُنشئ صفاً افتراضياً
-            //    جديداً في كل مرة يُفرَّغ فيها الكاش → تكرار سجلات لا نهائي.
-            return static::query()->orderBy('id')->firstOrCreate(
-                [],
-                [
-                    'name' => [
-                        'ar' => 'المطبخ اليمني',
-                        'en' => 'Yemeni Kitchen',
-                        'nl' => 'Jemenitische Keuken',
+        return once(function (): self {
+            return Cache::rememberForever('restaurant_settings', function (): self {
+                // ⚠️ لا نبحث عن id محدد: الصف الأصلي يُنشأ بـ auto-increment (id != 1)،
+                //    ولأن id ليس في $fillable كان firstOrCreate يُنشئ صفاً افتراضياً
+                //    جديداً في كل مرة يُفرَّغ فيها الكاش → تكرار سجلات لا نهائي.
+                return static::query()->orderBy('id')->firstOrCreate(
+                    [],
+                    [
+                        'name' => [
+                            'ar' => 'المطبخ اليمني',
+                            'en' => 'Yemeni Kitchen',
+                            'nl' => 'Jemenitische Keuken',
+                        ],
+                        'phone' => '+31 20 000 0000',
+                        'email' => 'info@example.com',
+                        'whatsapp' => '+31612345678',
+                        'address' => 'Damrak 45',
+                        'city' => 'Amsterdam',
+                        'postal_code' => '1012 NK',
+                        'vat_rate' => 9.00,
+                        'max_quantity_per_item' => 50,
                     ],
-                    'phone' => '+31 20 000 0000',
-                    'email' => 'info@example.com',
-                    'whatsapp' => '+31612345678',
-                    'address' => 'Damrak 45',
-                    'city' => 'Amsterdam',
-                    'postal_code' => '1012 NK',
-                    'vat_rate' => 9.00,
-                    'max_quantity_per_item' => 50,
-                ],
-            );
+                );
+            });
         });
     }
 

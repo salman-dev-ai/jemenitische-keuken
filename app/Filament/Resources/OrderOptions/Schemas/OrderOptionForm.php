@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\OrderOptions\Schemas;
 
+use App\Support\ImageOptimizer;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -85,11 +86,11 @@ class OrderOptionForm
                             ->directory('order-options')
                             ->disk('public')
                             ->maxSize(2048)
-                            // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
-                            ->automaticallyResizeImagesMode('contain')
-                            ->automaticallyResizeImagesToWidth(1200)
-                            ->automaticallyResizeImagesToHeight(1200)
-                            ->automaticallyUpscaleImagesWhenResizing(false)
+                            ->imageResizeMode('contain')
+                            ->imageResizeTargetWidth('1200')
+                            ->imageResizeTargetHeight('1200')
+                            ->imageResizeUpscale(false)
+                            ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'order-options'))
                             ->required(),
 
                         Select::make('icon')

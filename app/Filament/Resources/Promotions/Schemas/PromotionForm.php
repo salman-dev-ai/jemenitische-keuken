@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Promotions\Schemas;
 
+use App\Support\ImageOptimizer;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -52,12 +53,12 @@ class PromotionForm
                                         'image/png',
                                         'image/webp',
                                     ])
-                                    // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
-                                    ->automaticallyResizeImagesMode('contain')
-                                    ->automaticallyResizeImagesToWidth('1600')
-                                    ->automaticallyResizeImagesToHeight('1600')
-                                    ->automaticallyUpscaleImagesWhenResizing(false)
-                                    ->helperText('تُعرض في بطاقة العرض — JPG/PNG/WEBP حتى 5MB')
+                                    ->imageResizeMode('contain')
+                                    ->imageResizeTargetWidth('1600')
+                                    ->imageResizeTargetHeight('1600')
+                                    ->imageResizeUpscale(false)
+                                    ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'promotions/images'))
+                                    ->helperText('تُعرض في بطاقة العرض — WebP تلقائي حتى 5MB')
                                     ->columnSpanFull(),
 
                                 // ═══ الفيديو (اختياري) ═══

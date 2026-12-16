@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +14,7 @@ use Spatie\Translatable\HasTranslations;
 
 class MenuItem extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes;
+    use FlushesPublicCache, HasFactory, HasTranslations, SoftDeletes;
 
     /** 📐 ثابتَا سياسة العدد */
     public const FREE_DRINK_POLICY_PER_UNIT = 'per_unit';
@@ -154,5 +156,18 @@ class MenuItem extends Model
         $fallback = $this->getTranslation('description', 'en', false);
 
         return (! empty($fallback) && is_string($fallback)) ? $fallback : null;
+    }
+
+    /**
+     * مفاتيح كاش الواجهة المتأثّرة بتعديل الطبق.
+     *
+     * - FEATURED_DISHES: قائمة الأطباق المميزة.
+     * - MENU_CATEGORIES: عدّاد الأطباق المتاحة داخل كل قسم.
+     *
+     * @return array<int, string>
+     */
+    public function publicCacheKeys(): array
+    {
+        return [PublicCache::FEATURED_DISHES, PublicCache::MENU_CATEGORIES];
     }
 }

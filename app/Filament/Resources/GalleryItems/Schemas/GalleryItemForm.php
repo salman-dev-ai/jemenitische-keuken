@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\GalleryItems\Schemas;
 
 use App\Models\GalleryItem;
+use App\Support\ImageOptimizer;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -117,12 +118,12 @@ class GalleryItemForm
                             ->disk('public')
                             ->imageEditor()
                             ->required()
-                            // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
-                            ->automaticallyResizeImagesMode('contain')
-                            ->automaticallyResizeImagesToWidth(1920)
-                            ->automaticallyResizeImagesToHeight(1440)
-                            ->automaticallyUpscaleImagesWhenResizing(false)
-                            ->helperText('يفضل استخدام صور أفقية بدقة لا تقل عن 1200x800 بكسل.'),
+                            ->imageResizeMode('contain')
+                            ->imageResizeTargetWidth('1920')
+                            ->imageResizeTargetHeight('1440')
+                            ->imageResizeUpscale(false)
+                            ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'gallery', 1920))
+                            ->helperText('يفضل استخدام صور أفقية. تُحول تلقائياً لـ WebP.'),
 
                         TextInput::make('thumbnail_path')
                             ->label('مسار الصورة المصغرة (اختياري)')

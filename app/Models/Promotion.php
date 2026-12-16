@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesPublicCache;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +23,7 @@ use Spatie\Translatable\HasTranslations;
  */
 class Promotion extends Model
 {
+    use FlushesPublicCache;
     use HasFactory;
     use HasTranslations;
     use SoftDeletes;
@@ -28,9 +31,9 @@ class Promotion extends Model
     protected $fillable = [
         'coupon_id',
         'image',
-           'video', 
-               'video_duration',  
- 
+        'video',
+        'video_duration',
+
         'title',
         'subtitle',
         'description',
@@ -39,7 +42,7 @@ class Promotion extends Model
         'ends_at',
         'sort_order',
         'is_active',
-            'is_featured',     
+        'is_featured',
 
     ];
 
@@ -61,8 +64,8 @@ class Promotion extends Model
             'sort_order' => 'integer',
             'is_active' => 'boolean',
 
-              'is_featured' => 'boolean',      
-        'video_duration' => 'integer',   
+            'is_featured' => 'boolean',
+            'video_duration' => 'integer',
         ];
     }
 
@@ -117,17 +120,15 @@ class Promotion extends Model
         return $query->active()->currentlyVisible()->ordered();
     }
 
-
     public function scopeFeatured(Builder $query): Builder
-{
-    return $query->where('is_featured', true);
-}
+    {
+        return $query->where('is_featured', true);
+    }
 
-public function scopeRegular(Builder $query): Builder
-{
-    return $query->where('is_featured', false);
-}
-
+    public function scopeRegular(Builder $query): Builder
+    {
+        return $query->where('is_featured', false);
+    }
 
     // ══════════════════════════════════════════════════════════════
     // Business Logic
@@ -183,7 +184,7 @@ public function scopeRegular(Builder $query): Builder
             return null;
         }
 
-        return number_format((float) $this->coupon->discount_value, 0) . '%';
+        return number_format((float) $this->coupon->discount_value, 0).'%';
     }
 
     /**
@@ -194,6 +195,13 @@ public function scopeRegular(Builder $query): Builder
         return $this->coupon !== null && $this->coupon->isValid();
     }
 
-
-  
+    /**
+     * مفاتيح كاش الواجهة المتأثّرة بتعديل العرض.
+     *
+     * @return array<int, string>
+     */
+    public function publicCacheKeys(): array
+    {
+        return [PublicCache::OFFERS];
+    }
 }

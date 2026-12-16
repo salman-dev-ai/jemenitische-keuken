@@ -1,17 +1,20 @@
 <?php
 
 use App\Models\Promotion;
+use App\Support\PublicCache;
 use function Livewire\Volt\{state, computed};
 
 state(['copiedCode' => null]);
 
-$promotions = computed(function () {
-    return Promotion::query()
+$promotions = computed(fn () => PublicCache::remember(
+    PublicCache::OFFERS,
+    fn () => Promotion::query()
         ->with('coupon')
         ->visible()
         ->whereHas('coupon', fn ($q) => $q->available())
-        ->get();
-});
+        ->get(),
+    PublicCache::OFFERS_TTL,
+));
 
 $featured = computed(fn () => $this->promotions->firstWhere('is_featured', true));
 $regular = computed(fn () => $this->promotions->where('is_featured', false)->values());

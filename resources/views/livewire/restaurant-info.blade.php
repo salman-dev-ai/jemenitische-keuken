@@ -105,7 +105,8 @@
                                             <li class="flex items-center gap-2 rounded-xl border {{ $chipClasses }} px-3 py-2 shadow-sm">
                                                 @if ($allergen->hasImage())
                                                     <img src="{{ Storage::disk('public')->url($allergen->image_path) }}"
-                                                        alt="" loading="lazy" class="size-5 shrink-0 object-contain">
+                                                        alt="" loading="lazy" decoding="async"
+                                                        width="20" height="20" class="size-5 shrink-0 object-contain">
                                                 @elseif ($svgMarkup)
                                                     <span class="shrink-0" aria-hidden="true">{!! $svgMarkup !!}</span>
                                                 @else

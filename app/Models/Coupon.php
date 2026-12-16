@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\CouponScope;
 use App\Enums\DiscountType;
+use App\Models\Concerns\FlushesPublicCache;
+use App\Support\PublicCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +27,7 @@ use Spatie\Translatable\HasTranslations;
  */
 class Coupon extends Model
 {
+    use FlushesPublicCache;
     use HasFactory;
     use HasTranslations;
     use SoftDeletes;
@@ -65,22 +68,22 @@ class Coupon extends Model
         return [
             // ─── Enums ───
             'discount_type' => DiscountType::class,
-            'applies_to'    => CouponScope::class,
+            'applies_to' => CouponScope::class,
 
             // ─── المبالغ المالية ───
-            'discount_value'  => 'decimal:2',
+            'discount_value' => 'decimal:2',
             'min_order_total' => 'decimal:2',
 
             // ─── التواريخ ───
             'expires_at' => 'datetime',
 
             // ─── الأعداد ───
-            'max_uses'              => 'integer',
+            'max_uses' => 'integer',
             'max_uses_per_customer' => 'integer',
-            'used_count'            => 'integer',
+            'used_count' => 'integer',
 
             // ─── منطقية ───
-            'is_active'  => 'boolean',
+            'is_active' => 'boolean',
             'is_welcome' => 'boolean',
         ];
     }
@@ -252,5 +255,16 @@ class Coupon extends Model
     public function hasScope(): bool
     {
         return $this->applies_to->requiresRelation();
+    }
+
+    /**
+     * مفاتيح كاش الواجهة المتأثّرة بتعديل الكوبون.
+     * ظهور العرض في قسم التخفيضات مشروط بتوفّر كوبونه.
+     *
+     * @return array<int, string>
+     */
+    public function publicCacheKeys(): array
+    {
+        return [PublicCache::OFFERS];
     }
 }

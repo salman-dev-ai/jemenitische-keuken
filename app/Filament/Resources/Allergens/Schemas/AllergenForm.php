@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Allergens\Schemas;
 
 use App\Enums\AllergenType;
 use App\Models\Allergen;
+use App\Support\ImageOptimizer;
 use Closure;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -197,9 +198,11 @@ class AllergenForm
                             ->maxSize(1024)
                             // تصغير تلقائي في المتصفح قبل الرفع لتسريع الموقع (بلا تكبير للصور الصغيرة)
                             ->automaticallyResizeImagesMode('contain')
-                            ->automaticallyResizeImagesToWidth(512)
-                            ->automaticallyResizeImagesToHeight(512)
+                            ->automaticallyResizeImagesToWidth('512')
+                            ->automaticallyResizeImagesToHeight('512')
                             ->automaticallyUpscaleImagesWhenResizing(false)
+                            // تحويل إلى WebP باسم ULID آمن (ASCII) على السيرفر بعد الرفع
+                            ->saveUploadedFileUsing(fn ($file) => ImageOptimizer::optimize($file, 'allergens', 512, 80, 'image_path'))
                             ->columnSpanFull()
                             ->helperText('عند رفع صورة تُعرض بدل الأيقونة.'),
 

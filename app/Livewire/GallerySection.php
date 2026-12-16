@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\GalleryItem;
+use App\Support\PublicCache;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -62,7 +63,7 @@ class GallerySection extends Component
     #[Computed]
     public function galleryItems(): Collection
     {
-        return GalleryItem::query()
+        return PublicCache::remember(PublicCache::GALLERY, fn (): Collection => GalleryItem::query()
             ->active()
             ->ordered()
             ->get([
@@ -78,7 +79,7 @@ class GallerySection extends Component
                 'is_featured',
                 'is_available',
                 'created_at',
-            ]);
+            ]));
     }
 
     // العنصر المميز للواجهة العلوية، وإلا فأول عنصر مفعل.

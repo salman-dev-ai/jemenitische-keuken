@@ -39,11 +39,11 @@
 
                 @if ($hasLogo)
                     @if ($isDark)
-                        <img src="{{ asset($logo) }}" alt="" class="relative h-14 w-auto drop-shadow-[0_0_10px_rgba(232,169,58,.5)] sm:h-16">
+                        <img src="{{ asset($logo) }}" alt="" width="208" height="208" class="relative h-14 w-auto drop-shadow-[0_0_10px_rgba(232,169,58,.5)] sm:h-16">
                     @else
                         {{-- دائرة عنابية بإطار ذهبي كما في الهيدر --}}
                         <span class="relative grid h-16 w-16 place-items-center rounded-full bg-[#4A0E0E] ring-2 ring-[#E8A93A] ring-offset-2 ring-offset-[#FBF5EA] shadow-lg shadow-[#4A0E0E]/30 sm:h-[4.5rem] sm:w-[4.5rem]">
-                            <img src="{{ asset($logo) }}" alt="" class="h-16 w-20 ">
+                            <img src="{{ asset($logo) }}" alt="" width="208" height="208" class="h-16 w-20 ">
                         </span>
                     @endif
                 @else
