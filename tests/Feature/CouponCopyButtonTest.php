@@ -47,6 +47,76 @@ it('renders a safe browser-copy flow for promotion coupon buttons', function () 
         ->toContain("action: 'copy'");
 });
 
+it('shows the percentage discount badge on regular and featured offer cards', function () {
+    app()->setLocale('ar');
+
+    $coupon = Coupon::create([
+        'code' => 'PCT25',
+        'name' => ['en' => 'Quarter off', 'ar' => 'ربع خصم'],
+        'description' => ['en' => '25% off', 'ar' => 'خصم 25%'],
+        'discount_type' => DiscountType::Percentage,
+        'discount_value' => 25,
+        'applies_to' => CouponScope::All,
+        'min_order_total' => 0,
+        'max_uses' => 100,
+        'max_uses_per_customer' => 1,
+        'used_count' => 0,
+        'is_active' => true,
+        'is_welcome' => false,
+    ]);
+
+    $promotion = Promotion::create([
+        'coupon_id' => $coupon->id,
+        'title' => ['en' => 'Quarter Offer', 'ar' => 'عرض الربع'],
+        'subtitle' => ['en' => 'Save 25%', 'ar' => 'وفر 25%'],
+        'description' => ['en' => 'Limited time offer', 'ar' => 'عرض لفترة محدودة'],
+        'cta_text' => ['en' => 'Use now', 'ar' => 'استخدم الآن'],
+        'is_active' => true,
+        'is_featured' => false,
+        'sort_order' => 1,
+    ]);
+
+    $regularHtml = view('livewire.offers.partials.card', ['promotion' => $promotion])->render();
+    $featuredHtml = view('livewire.offers.partials.featured-card', ['promotion' => $promotion])->render();
+
+    expect($regularHtml)->toContain('خصم 25%')
+        ->and($featuredHtml)->toContain('خصم 25%');
+});
+
+it('shows the fixed discount value when the coupon is not a percentage', function () {
+    app()->setLocale('ar');
+
+    $coupon = Coupon::create([
+        'code' => 'FIXED750',
+        'name' => ['en' => 'Fixed discount', 'ar' => 'خصم ثابت'],
+        'description' => ['en' => '€7.50 off', 'ar' => 'خصم ٧٫٥ يورو'],
+        'discount_type' => DiscountType::Fixed,
+        'discount_value' => 7.5,
+        'applies_to' => CouponScope::All,
+        'min_order_total' => 0,
+        'max_uses' => 100,
+        'max_uses_per_customer' => 1,
+        'used_count' => 0,
+        'is_active' => true,
+        'is_welcome' => false,
+    ]);
+
+    $promotion = Promotion::create([
+        'coupon_id' => $coupon->id,
+        'title' => ['en' => 'Fixed Offer', 'ar' => 'عرض ثابت'],
+        'subtitle' => ['en' => 'Save €7.50', 'ar' => 'وفر ٧٫٥ يورو'],
+        'description' => ['en' => 'Limited time offer', 'ar' => 'عرض لفترة محدودة'],
+        'cta_text' => ['en' => 'Use now', 'ar' => 'استخدم الآن'],
+        'is_active' => true,
+        'is_featured' => true,
+        'sort_order' => 1,
+    ]);
+
+    $html = view('livewire.offers.partials.card', ['promotion' => $promotion])->render();
+
+    expect($html)->toContain('خصم €7.50');
+});
+
 it('claims a valid coupon when applied so it appears in my coupons', function () {
     $customer = Customer::create([
         'name' => 'Test Customer',

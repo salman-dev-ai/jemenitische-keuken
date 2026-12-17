@@ -8,6 +8,11 @@ return [
     'coupon_code' => 'كود الخصم',
     'ends_on' => 'ينتهي في :date',
 
+    'discount_badge' => [
+        'percentage' => 'خصم :value%',
+        'fixed' => 'خصم €:value',
+    ],
+
     'header' => [
         'tab' => 'التخفيضات',
     ],

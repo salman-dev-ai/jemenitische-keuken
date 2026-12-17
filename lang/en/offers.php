@@ -7,6 +7,11 @@ return [
     'valid_until' => 'Ends',
     'coupon_code' => 'Discount code',
     'ends_on' => 'Ends on :date',
+
+    'discount_badge' => [
+        'percentage' => ':value% OFF',
+        'fixed' => '€:value OFF',
+    ],
     'header' => [
         'tab' => 'Offers',
     ],

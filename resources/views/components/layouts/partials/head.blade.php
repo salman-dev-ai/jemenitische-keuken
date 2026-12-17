@@ -27,6 +27,21 @@
     <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}">
 
+    {{-- التقاط حدث إمكانية التثبيت مبكراً (قبل إقلاع Alpine) ليستخدمه بانر التثبيت --}}
+    <script>
+        (function () {
+            window.addEventListener('beforeinstallprompt', function (event) {
+                event.preventDefault();
+                window.__pwaInstallPrompt = event;
+                window.dispatchEvent(new Event('pwa-install-available'));
+            });
+
+            window.addEventListener('appinstalled', function () {
+                window.__pwaInstallPrompt = null;
+            });
+        })();
+    </script>
+
     {{-- تحميل مسبق لشعار الهيدر لأنه يظهر أعلى الصفحة في كل الصفحات --}}
     <link rel="preload" as="image" href="{{ asset('images/logo2.webP') }}" fetchpriority="high">
 

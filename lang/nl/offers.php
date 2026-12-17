@@ -9,6 +9,11 @@ return [
     'coupon_code' => 'Kortingscode',
     'ends_on' => 'Eindigt op :date',
 
+    'discount_badge' => [
+        'percentage' => ':value% KORTING',
+        'fixed' => '€:value KORTING',
+    ],
+
     'header' => [
         'tab' => 'Kortingen',
     ],

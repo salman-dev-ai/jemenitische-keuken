@@ -39,13 +39,13 @@
         <span class="{{ $lbl }}">{{ __('messages.nav.reserve') }}</span>
     </a>
 
-    {{-- التوصيل / Bezorgen --}}
+    <!-- {{-- التوصيل / Bezorgen --}}
     <a  href="{{ route('restaurant-info') }}#delivery"  rel="noopener noreferrer"
         class="{{ $btn }} border-gray-200 bg-white/70 text-gray-800 hover:border-[#E07513]/40">
         <img src="{{ asset('images/thuisbezorgd.png') }}" alt="" width="200" height="206"
             loading="lazy" decoding="async" class="h-6 w-6 object-contain" />
         <span class="{{ $lbl }}">{{ __('messages.nav.delivery') }}</span>
-    </a>
+    </a> -->
 
     {{-- واتساب / WhatsApp --}}
     @if ($whatsappHref !== '')

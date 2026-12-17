@@ -43,6 +43,9 @@
     {{-- إشعارات المتصفح الفورية --}}
     @include('components.layouts.partials.toasts')
 
+    {{-- بانر تثبيت التطبيق (PWA) --}}
+    @include('components.layouts.partials.pwa-install')
+
     {{-- نافذة التأكيد الأنيقة (بديل wire:confirm) --}}
     @include('components.layouts.partials.confirm')
 

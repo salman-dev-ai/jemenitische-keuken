@@ -54,6 +54,13 @@
         @endif
     @endif
 
+    {{-- شارة نسبة الخصم (رأس البطاقة) --}}
+    @if ($coupon)
+        <div class="absolute start-3 top-3 z-10">
+            @include('livewire.offers.partials.discount-badge', ['coupon' => $coupon])
+        </div>
+    @endif
+
     {{-- المحتوى --}}
     <div class="relative z-10 flex flex-col items-center gap-3 p-4 text-center sm:p-5">
 

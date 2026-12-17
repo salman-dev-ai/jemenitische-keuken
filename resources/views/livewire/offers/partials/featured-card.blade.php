@@ -44,6 +44,13 @@
         </span>
     </div>
 
+    {{-- شارة نسبة الخصم (رأس البطاقة) — في الجهة المقابلة لشارة "عرض اليوم" --}}
+    @if ($coupon)
+        <div class="absolute end-4 top-4 z-10 sm:end-6 sm:top-6">
+            @include('livewire.offers.partials.discount-badge', ['coupon' => $coupon])
+        </div>
+    @endif
+
     {{-- المحتوى: في الوسط على الجوال، وفي جهة النهاية (اليسار بالعربية) على الشاشات الأكبر --}}
     <div class="relative z-10 ms-auto flex w-full flex-col items-center gap-3 p-4 text-center sm:max-w-[27rem] sm:items-end sm:p-7 sm:text-end">
 
