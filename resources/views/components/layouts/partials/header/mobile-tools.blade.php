@@ -40,7 +40,7 @@
     </a> -->
 
     {{-- الطلب --}}
-    <a href="{{ route('home') }}#menu" @click="activeSection = 'menu'"
+    <a href="{{ route('home') }}#dishes" @click="activeSection = 'menu'"
         class="{{ $btn }} border-gray-200 bg-white/70 text-gray-800 hover:text-[#E07513]">
         @svg('lucide-shopping-bag', 'h-5 w-5', ['aria-hidden' => 'true'])
         <span class="{{ $lbl }}">{{ __('messages.nav.order') }}</span>

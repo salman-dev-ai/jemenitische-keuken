@@ -21,23 +21,23 @@ return [
     'pages' => [
 
         'home' => [
-            'title' => 'Jemenitische Keuken Amsterdam | Mandi & traditionele gerechten bestellen',
-            'description' => 'Authentieke Jemenitische keuken in Amsterdam. Bestel online of reserveer een tafel: mandi, haneeth en meer. Bezorging, afhalen of dine-in.',
+            'title' => 'Jemenitische Keuken Nederland | Mandi & traditionele gerechten bestellen',
+            'description' => 'Authentieke Jemenitische keuken in Nederland. Bestel online of reserveer een tafel: mandi, haneeth en meer. Bezorging, afhalen of dine-in.',
         ],
 
         'restaurant-info' => [
             'title' => 'Restaurantinformatie | Openingstijden, allergenen en bezorging',
-            'description' => 'Bekijk de openingstijden, allergeneninformatie en bezorggebieden van de Jemenitische Keuken in Amsterdam in één overzicht.',
+            'description' => 'Bekijk de openingstijden, allergeneninformatie en bezorggebieden van de Jemenitische Keuken in Nederland in één overzicht.',
         ],
 
         'delivery-zones' => [
             'title' => 'Bezorggebieden en bezorgkosten',
-            'description' => 'Bekijk onze bezorggebieden, postcodes, bezorgkosten en het minimale bestelbedrag in Amsterdam.',
+            'description' => 'Bekijk onze bezorggebieden, postcodes, bezorgkosten en het minimale bestelbedrag in Nederland.',
         ],
 
         'fallback' => [
-            'title' => 'Jemenitische Keuken Amsterdam',
-            'description' => 'Authentieke Jemenitische gerechten in Amsterdam. Bestel online of reserveer een tafel.',
+            'title' => 'Jemenitische Keuken Nederland',
+            'description' => 'Authentieke Jemenitische gerechten in Nederland. Bestel online of reserveer een tafel.',
         ],
 
     ],

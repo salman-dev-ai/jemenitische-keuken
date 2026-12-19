@@ -21,23 +21,23 @@ return [
     'pages' => [
 
         'home' => [
-            'title' => 'Yemeni Kitchen Amsterdam | Order Mandi & traditional dishes',
-            'description' => 'Authentic Yemeni cuisine in Amsterdam. Order online or book a table: mandi, haneeth and more. Delivery, pickup or dine-in.',
+            'title' => 'Yemeni Kitchen Netherlands | Order Mandi & traditional dishes',
+            'description' => 'Authentic Yemeni cuisine in the Netherlands. Order online or book a table: mandi, haneeth and more. Delivery, pickup or dine-in.',
         ],
 
         'restaurant-info' => [
             'title' => 'Restaurant information | Opening hours, allergens and delivery',
-            'description' => 'View the opening hours, allergen information and delivery areas of Yemeni Kitchen in Amsterdam in one overview.',
+            'description' => 'View the opening hours, allergen information and delivery areas of Yemeni Kitchen in the Netherlands in one overview.',
         ],
 
         'delivery-zones' => [
             'title' => 'Delivery areas and delivery costs',
-            'description' => 'View our delivery areas, postal codes, delivery costs and the minimum order amount in Amsterdam.',
+            'description' => 'View our delivery areas, postal codes, delivery costs and the minimum order amount in the Netherlands.',
         ],
 
         'fallback' => [
-            'title' => 'Yemeni Kitchen Amsterdam',
-            'description' => 'Authentic Yemeni dishes in Amsterdam. Order online or book a table.',
+            'title' => 'Yemeni Kitchen Netherlands',
+            'description' => 'Authentic Yemeni dishes in the Netherlands. Order online or book a table.',
         ],
 
     ],
