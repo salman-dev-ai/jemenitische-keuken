@@ -6,23 +6,12 @@
 @php
     $f = $footerLayout ?? [];
     extract($f, EXTR_SKIP);
-    $whatsapp = (string) ($whatsapp ?? ($f['whatsapp'] ?? ''));
-    $whatsappHref = (string) ($whatsappHref ?? ($f['whatsapp_href'] ?? ''));
 
     $btn = 'flex h-12 min-w-[46px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 shadow-sm transition-all hover:scale-105';
     $lbl = 'text-[9px] font-bold leading-none whitespace-nowrap';
 @endphp
 
 <div class="flex items-center gap-1 sm:gap-2 lg:hidden">
-
-    {{-- واتساب --}}
-    @if ($whatsapp !== '' && $whatsappHref !== '' && $whatsappHref !== 'https://wa.me/')
-        <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer"
-            class="{{ $btn }} border-[#25D366] bg-[#25D366] text-white shadow-[#25D366]/40">
-           @svg('icon-whatsapp', 'h-5 w-5', ['aria-hidden' => 'true'])
-            <span class="{{ $lbl }}">{{ __('messages.nav.whatsapp') }}</span>
-        </a>
-    @endif
 
     {{-- معلومات المطعم --}}
     <!-- <a href="{{ route('restaurant-info') }}" wire:navigate
@@ -44,6 +33,13 @@
         class="{{ $btn }} border-gray-200 bg-white/70 text-gray-800 hover:text-[#E07513]">
         @svg('lucide-shopping-bag', 'h-5 w-5', ['aria-hidden' => 'true'])
         <span class="{{ $lbl }}">{{ __('messages.nav.order') }}</span>
+    </a>
+
+    {{-- العروض --}}
+    <a href="{{ route('home') }}#offers" @click="activeSection = 'offers'"
+        class="{{ $btn }} border-gray-200 bg-white/70 text-gray-800 hover:text-[#E07513]">
+        @svg('lucide-tag', 'h-5 w-5', ['aria-hidden' => 'true'])
+        <span class="{{ $lbl }}">{{ __('messages.nav.offers') }}</span>
     </a>
 
     {{-- احجز طاولة — أيقونة الشوكة والسكين --}}

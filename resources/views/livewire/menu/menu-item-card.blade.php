@@ -8,159 +8,154 @@
     $itemAllergens = $item->relationLoaded('activeAllergens')
         ? $item->activeAllergens
         : $item->activeAllergens()->get();
+@endphp
 
-    @endphp
+{{-- بطاقة طبق مختصرة: الصورة + الاسم + السعر + أيقونة معلومات ⓘ + زر الإضافة للسلة --}}
+<div wire:key="item-{{ $item->id }}" x-data="{ expanded: false }"
+    class="group flex flex-col overflow-hidden rounded-2xl border border-stone-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg hover:shadow-stone-200/50">
 
-<div wire:key="item-{{ $item->id }}"
-    x-data="{ slug: @js($item->category->slug), expanded: false }"
-    x-show="selected === 'all' || selected === slug"
-    x-transition.opacity.duration.200ms
-    class="group bg-white rounded-3xl overflow-hidden border border-stone-100 shadow-sm hover:shadow-2xl hover:shadow-stone-200/50 transition-all duration-300 flex flex-col">
+    {{-- الصف الرئيسي --}}
+    <div class="flex items-center gap-3 p-3">
 
-    {{-- صورة الطبق --}}
-    <div class="relative aspect-[4/4] overflow-hidden bg-stone-100">
-        @if ($item->image_path)
-            <img src="{{ Storage::url($item->image_path) }}" alt="{{ $item->localized_name }}" width="600" height="600"
-                loading="lazy" decoding="async"
-                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-        @else
-            <div class="w-full h-full flex items-center justify-center bg-stone-50">
-                @svg('lucide-soup', 'w-10 h-10 text-stone-300', ['aria-hidden' => 'true'])
-            </div>
-        @endif
-
-        <div class="absolute top-3 start-3 flex flex-col gap-2">
-                        {{--   شارة المشروب المجاني: hover على الحاسوب + نقر/لمس على الجوال --}}
-            @if ($hasFreeDrink)
-                <div x-data="{ tip: false }" class="relative">
-                    <button type="button"
-                        @click.stop="tip = !tip"
-                        @mouseenter="tip = true" @mouseleave="tip = false"
-                        @keydown.enter.prevent="tip = !tip" @keydown.escape="tip = false"
-                        class="px-2.5 py-1 bg-emerald-500 text-white text-[10px] font-black rounded-lg shadow-lg flex items-center gap-1"
-                        aria-label="{{ __('messages.menu.free_drink_badge') }}">
-                        @svg('lucide-gift', 'w-4 h-4', ['aria-hidden' => 'true'])
-                        <!-- {{ __('messages.menu.free_drink_badge') }} -->
-                    </button>
-                    <span x-show="tip" x-cloak x-transition.opacity
-                        class="absolute top-full start-0 mt-1 z-20 w-44 text-[10px] font-bold bg-stone-900 text-white rounded-lg px-2.5 py-1.5 shadow-xl">
-                        {{ __('messages.menu.free_drink_hint') }}
-                    </span>
+        {{-- 1) صورة الوجبة --}}
+        <div class="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:h-20 sm:w-20">
+            @if ($item->image_path)
+                <img src="{{ Storage::url($item->image_path) }}" alt="{{ $item->localized_name }}" loading="lazy"
+                    decoding="async" width="160" height="160" class="h-full w-full object-cover">
+            @else
+                <div class="flex h-full w-full items-center justify-center bg-stone-50">
+                    @svg('lucide-soup', 'h-6 w-6 text-stone-300', ['aria-hidden' => 'true'])
                 </div>
-            @endif
-            
-            @if ($item->is_featured)
-                <span
-                    class="px-2.5 py-1 bg-amber-500 text-white text-[10px] font-black rounded-lg shadow-lg flex items-center gap-1">
-                    @svg('lucide-star', 'w-3 h-3 fill-white', ['aria-hidden' => 'true'])
-                    {{ __('messages.menu.featured') }}
-                </span>
-            @endif
-            @if ($item->is_spicy)
-                <span
-                    class="px-2.5 py-1 bg-red-500 text-white text-[10px] font-black rounded-lg shadow-lg flex items-center gap-1">
-                    @svg('lucide-flame', 'w-3 h-3', ['aria-hidden' => 'true'])
-                    {{ __('messages.menu.spicy') }}
-                </span>
             @endif
         </div>
 
-        <div
-            class="absolute bottom-3 end-3 px-3 py-1.5 bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-stone-100">
-            <span class="text-sm font-black text-stone-900">€{{ number_format($item->price, 2) }}</span>
+        <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2">
+                {{-- 2) اسم الوجبة --}}
+                <h4 class="min-w-0 flex-1 truncate text-sm font-black text-stone-900 sm:text-base">
+                    {{ $item->localized_name }}
+                </h4>
+                {{-- 3) السعر --}}
+                <span class="shrink-0 text-sm font-black text-stone-900 sm:text-base">€{{ number_format($item->price, 2) }}</span>
+            </div>
+
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+                {{-- 4) أيقونة المعلومات ⓘ: عند الضغط تظهر معلومات الوجبة --}}
+                <button type="button" @click="expanded = !expanded" :aria-expanded="expanded ? 'true' : 'false'"
+                    class="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition"
+                    :class="expanded ? 'border-amber-400 bg-amber-50 text-amber-600' :
+                        'border-stone-200 text-stone-500 hover:border-amber-400 hover:text-amber-600'">
+                    @svg('lucide-info', 'h-3.5 w-3.5', ['aria-hidden' => 'true'])
+                    <span>{{ __('messages.menu.details') }}</span>
+                </button>
+
+                {{-- 5) زر إضافة الوجبة إلى السلة --}}
+                @if (!$inCart)
+                    <button type="button" wire:click="addToCart({{ $item->id }})" wire:loading.attr="disabled"
+                        wire:target="addToCart({{ $item->id }})"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-amber-600 disabled:cursor-wait disabled:opacity-70">
+                        <span wire:loading.remove wire:target="addToCart({{ $item->id }})"
+                            class="inline-flex items-center gap-1.5">
+                            @svg('lucide-plus', 'h-3.5 w-3.5', ['aria-hidden' => 'true'])
+                            {{ __('messages.menu.addToCart') }}
+                        </span>
+                        <span wire:loading wire:target="addToCart({{ $item->id }})"
+                            class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+                    </button>
+                @else
+                    <div class="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 p-0.5">
+                        <button type="button" wire:click="updateQuantity({{ $item->id }}, -1)"
+                            class="grid h-7 w-7 place-items-center rounded-md bg-white font-bold text-stone-900 shadow-sm transition hover:bg-red-50 hover:text-red-600">−</button>
+
+                        <span class="w-6 text-center text-sm font-black text-stone-900">{{ $cartQty }}</span>
+
+                        <button type="button" wire:click="updateQuantity({{ $item->id }}, 1)"
+                            class="grid h-7 w-7 place-items-center rounded-md bg-amber-500 font-bold text-white shadow-sm transition hover:bg-amber-600">+</button>
+
+                        <button type="button" wire:click="removeFromCart({{ $item->id }})" wire:loading.attr="disabled"
+                            wire:target="removeFromCart({{ $item->id }})"
+                            title="{{ __('messages.menu.removeFromCart') }}"
+                            class="grid h-7 w-7 place-items-center rounded-md bg-white text-red-500 shadow-sm transition hover:bg-red-100 hover:text-red-600 disabled:opacity-50">
+                            <span wire:loading.remove wire:target="removeFromCart({{ $item->id }})">
+                                @svg('lucide-trash-2', 'h-3.5 w-3.5', ['aria-hidden' => 'true'])
+                            </span>
+                            <span wire:loading wire:target="removeFromCart({{ $item->id }})"
+                                class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-500/30 border-t-red-600"></span>
+                        </button>
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
 
-    {{-- تفاصيل الطبق --}}
-    <div class="p-5 flex flex-col flex-1">
-        <div class="flex-1">
-            <h4 class="text-lg font-black text-stone-900 mb-1.5 leading-snug">{{ $item->localized_name }}</h4>
+    {{-- لوحة معلومات الوجبة: تظهر عند الضغط على الأيقونة ⓘ --}}
+    <div x-show="expanded" x-cloak x-transition.opacity.duration.200ms
+        class="border-t border-stone-100 bg-stone-50/70 px-3 py-3">
 
-            {{-- الوصف: اضغط لإظهار/إخفاء كامل الوصف (فوري عبر Alpine) --}}
-            <p @click="expanded = !expanded" :class="expanded ? '' : 'line-clamp-2'"
-                class="text-sm text-stone-500 leading-relaxed mb-3 cursor-pointer">
-                {{ $item->localized_description }}
-            </p>
-
-            @if ($itemAllergens->isNotEmpty())
-                <div class="flex flex-wrap gap-1.5 mb-3">
-                    @foreach ($itemAllergens as $allergen)
-                        @php
-                            // كهرماني لمسببات الحساسية، أخضر للعلامات الغذائية
-                            $badgeClasses = $allergen->isDietaryLabel()
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-amber-50 text-amber-700 border-amber-200';
-
-                            // صورة مرفوعة أولاً، وإلا أيقونة Lucide المحفوظة في القاموس
-                            $svgMarkup = (! $allergen->hasImage() && $allergen->iconName() !== null)
-                                ? rescue(fn () => svg($allergen->iconName(), 'w-4 h-4')->toHtml(), null, false)
-                                : null;
-                        @endphp
-
-                        <div x-data="{ tip: false }" class="relative">
-                            <span @mouseenter="tip = true" @mouseleave="tip = false"
-                                @click.stop="tip = !tip" @keydown.enter.prevent="tip = !tip"
-                                @keydown.escape="tip = false" tabindex="0"
-                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg border {{ $badgeClasses }} cursor-help"
-                                aria-label="{{ $allergen->localized_name }}">
-                                @if ($allergen->hasImage())
-                                    <img src="{{ Storage::disk('public')->url($allergen->image_path) }}"
-                                        alt="{{ $allergen->localized_name }}" loading="lazy" decoding="async"
-                                        width="16" height="16" class="w-4 h-4 object-contain">
-                                @elseif ($svgMarkup)
-                                    {!! $svgMarkup !!}
-                                @else
-                                    @svg('lucide-info', 'w-4 h-4', ['aria-hidden' => 'true'])
-                                @endif
-                            </span>
-
-                            {{-- تلميح الاسم المترجَم: hover على الحاسوب + نقر/لمس على الجوال --}}
-                            <span x-show="tip" x-cloak x-transition.opacity
-                                class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-20 whitespace-nowrap text-[10px] font-bold bg-stone-900 text-white rounded-lg px-2.5 py-1.5 shadow-xl pointer-events-none">
-                                {{ $allergen->localized_name }}
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-
-        {{-- أزرار السلة (حسابات/تخزين → Livewire) --}}
-        <div class="pt-4 border-t border-stone-100 mt-auto">
-            @if (!$inCart)
-                <button type="button" wire:click="addToCart({{ $item->id }})" wire:loading.attr="disabled"
-                    wire:target="addToCart({{ $item->id }})"
-                    class="w-full py-3 bg-stone-900 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-lg disabled:opacity-70 disabled:cursor-wait">
-                    <span wire:loading.remove wire:target="addToCart({{ $item->id }})"
-                        class="flex items-center gap-2">
-                        @svg('lucide-shopping-cart', 'w-4 h-4', ['aria-hidden' => 'true'])
-                        <span>{{ __('messages.menu.addToCart') ?? 'أضف إلى السلة' }}</span>
+        @if ($hasFreeDrink || $item->is_featured || $item->is_spicy)
+            <div class="flex flex-wrap gap-1.5">
+                @if ($hasFreeDrink)
+                    <span
+                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2 py-1 text-[10px] font-black text-white">
+                        @svg('lucide-gift', 'h-3.5 w-3.5', ['aria-hidden' => 'true'])
+                        {{ __('messages.menu.free_drink_badge') }}
                     </span>
-                    <span wire:loading wire:target="addToCart({{ $item->id }})"
-                        class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                </button>
-            @else
-                <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl p-1">
-                    <button type="button" wire:click="updateQuantity({{ $item->id }}, -1)"
-                        class="w-9 h-9 rounded-lg bg-white text-stone-900 hover:bg-red-50 hover:text-red-600 flex items-center justify-center font-bold text-lg shadow-sm transition-colors">−</button>
+                @endif
+                @if ($item->is_featured)
+                    <span
+                        class="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2 py-1 text-[10px] font-black text-white">
+                        @svg('lucide-star', 'h-3 w-3 fill-white', ['aria-hidden' => 'true'])
+                        {{ __('messages.menu.featured') }}
+                    </span>
+                @endif
+                @if ($item->is_spicy)
+                    <span
+                        class="inline-flex items-center gap-1 rounded-lg bg-red-500 px-2 py-1 text-[10px] font-black text-white">
+                        @svg('lucide-flame', 'h-3 w-3', ['aria-hidden' => 'true'])
+                        {{ __('messages.menu.spicy') }}
+                    </span>
+                @endif
+            </div>
+        @endif
 
-                    <button type="button" wire:click="removeFromCart({{ $item->id }})"
-                        wire:loading.attr="disabled" wire:target="removeFromCart({{ $item->id }})"
-                        class="w-9 h-9 rounded-lg bg-white text-red-500 hover:bg-red-100 hover:text-red-600 flex items-center justify-center shadow-sm transition-all disabled:opacity-50 disabled:cursor-wait"
-                        title="{{ __('messages.menu.removeFromCart') }}">
-                        <span wire:loading.remove wire:target="removeFromCart({{ $item->id }})">
-                            @svg('lucide-trash-2', 'w-4 h-4', ['aria-hidden' => 'true'])
-                        </span>
-                        <span wire:loading wire:target="removeFromCart({{ $item->id }})"
-                            class="w-4 h-4 border-2 border-red-500/30 border-t-red-600 rounded-full animate-spin"></span>
-                    </button>
+        @if ($item->localized_description)
+            <p class="mt-2 text-xs leading-relaxed text-stone-600 sm:text-sm">{{ $item->localized_description }}</p>
+        @endif
 
-                    <span class="font-black text-stone-900 text-base w-8 text-center">{{ $cartQty }}</span>
+        @if ($hasFreeDrink)
+            <p class="mt-2 text-[11px] font-bold text-emerald-700">{{ __('messages.menu.free_drink_hint') }}</p>
+        @endif
 
-                    <button type="button" wire:click="updateQuantity({{ $item->id }}, 1)"
-                        class="w-9 h-9 rounded-lg bg-amber-500 text-white hover:bg-amber-600 flex items-center justify-center font-bold text-lg shadow-sm transition-colors">+</button>
-                </div>
-            @endif
-        </div>
+        @if ($itemAllergens->isNotEmpty())
+            <div class="mt-2 flex flex-wrap gap-1.5">
+                @foreach ($itemAllergens as $allergen)
+                    @php
+                        // كهرماني لمسببات الحساسية، أخضر للعلامات الغذائية
+                        $badgeClasses = $allergen->isDietaryLabel()
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200';
+
+                        // صورة مرفوعة أولاً، وإلا أيقونة Lucide المحفوظة في القاموس
+                        $svgMarkup = (! $allergen->hasImage() && $allergen->iconName() !== null)
+                            ? rescue(fn () => svg($allergen->iconName(), 'w-3.5 h-3.5')->toHtml(), null, false)
+                            : null;
+                    @endphp
+
+                    <span
+                        class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold {{ $badgeClasses }}">
+                        @if ($allergen->hasImage())
+                            <img src="{{ Storage::disk('public')->url($allergen->image_path) }}"
+                                alt="{{ $allergen->localized_name }}" loading="lazy" decoding="async" width="14"
+                                height="14" class="h-3.5 w-3.5 object-contain">
+                        @elseif ($svgMarkup)
+                            {!! $svgMarkup !!}
+                        @else
+                            @svg('lucide-info', 'h-3.5 w-3.5', ['aria-hidden' => 'true'])
+                        @endif
+                        {{ $allergen->localized_name }}
+                    </span>
+                @endforeach
+            </div>
+        @endif
     </div>
 </div>

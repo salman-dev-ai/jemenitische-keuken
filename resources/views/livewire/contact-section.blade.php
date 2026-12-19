@@ -17,6 +17,11 @@
     $phone = trim((string) $s->phone);
     $email = trim((string) $s->email);
 
+    // رابط واتساب المباشر: يُستخدم الرابط كما هو إن كان URL، وإلا يُبنى من الرقم بصيغة wa.me
+    $whatsappHref = $whatsapp !== ''
+        ? (preg_match('#^https?://#i', $whatsapp) === 1 ? $whatsapp : 'https://wa.me/' . preg_replace('/[^0-9]/', '', $whatsapp))
+        : '';
+
     $callNumber = $phone !== '' ? $phone : $whatsapp;
     $fullAddress = trim($address . ($address !== '' && $cityLine !== '' ? '، ' : '') . $cityLine);
 
@@ -97,7 +102,7 @@
                 </div>
 
                 {{-- بطاقة الاتصال والبريد --}}
-                <div class="grid overflow-hidden rounded-3xl border border-[#B8862B]/25 bg-white/90 shadow-xl shadow-[#4A0E0E]/10 backdrop-blur-sm sm:grid-cols-2 sm:divide-x sm:divide-[#B8862B]/20 rtl:sm:divide-x-reverse">
+                <div class="grid overflow-hidden rounded-3xl border border-[#B8862B]/25 bg-white/90 shadow-xl shadow-[#4A0E0E]/10 backdrop-blur-sm sm:grid-cols-3 sm:divide-x sm:divide-[#B8862B]/20 rtl:sm:divide-x-reverse">
 
                     {{-- الهاتف --}}
                     <div class="p-6">
@@ -137,8 +142,30 @@
                         </div>
                     </div>
 
-                    @if ($callNumber === '' && $email === '')
-                        <p class="border-t border-[#B8862B]/20 p-4 text-center text-sm text-[#5C3A33] sm:col-span-2">{{ __('footer.contact_unavailable') }}</p>
+                    {{-- واتساب --}}
+                    <div class="border-t border-[#B8862B]/20 p-6 sm:border-t-0">
+                        <div class="flex items-center gap-3">
+                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#E6F7EC] text-[#128C4B]">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 18.06a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.97 3.85Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-3.3-2.88c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.56-1.35-.76-1.85-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.3-.22.25-.86.84-.86 2.06s.88 2.38 1 2.55c.12.16 1.73 2.64 4.19 3.7.59.26 1.04.41 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.28Z"/></svg>
+                            </span>
+                            <h3 class="text-lg font-black">{{ $t('messages.contact.whatsapp_us', 'تواصل عبر واتساب') }}</h3>
+                        </div>
+                        <div class="mt-4">
+                            @if ($whatsappHref !== '')
+                                <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-[#1ebe5a]">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2Zm0 18.06a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 1 1 6.97 3.85Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-3.3-2.88c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.56-1.35-.76-1.85-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.3-.22.25-.86.84-.86 2.06s.88 2.38 1 2.55c.12.16 1.73 2.64 4.19 3.7.59.26 1.04.41 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.28Z"/></svg>
+                                    {{ $t('messages.contact.whatsapp_open', 'افتح المحادثة') }}
+                                </a>
+                                <p class="mt-2 text-sm text-[#5C3A33]">{{ $t('messages.contact.whatsapp_hint', 'رد سريع خلال دقائق') }}</p>
+                            @else
+                                <p class="text-sm font-bold">{{ $t('messages.contact.whatsapp_unavailable', 'واتساب غير متاح حالياً') }}</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if ($callNumber === '' && $email === '' && $whatsappHref === '')
+                        <p class="border-t border-[#B8862B]/20 p-4 text-center text-sm text-[#5C3A33] sm:col-span-3">{{ __('footer.contact_unavailable') }}</p>
                     @endif
                 </div>
             </div>

@@ -19,13 +19,7 @@
 
     <div class="w-full mx-auto px-4 sm:px-6 lg:px-8">
         @include('livewire.menu.header')
-        @include('livewire.menu.category-cards')
-
-        <div id="dishes" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            @include('livewire.menu.sidebar-nav')
-            @include('livewire.menu.mobile-nav')
-            @include('livewire.menu.menu-grid')
-        </div>
+        @include('livewire.menu.category-accordion')
     </div>
 
     @include('livewire.menu.cart-button')

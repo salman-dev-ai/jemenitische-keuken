@@ -128,6 +128,7 @@ return [
         'selectedDishes' => 'Selected Dishes for the Feast',
         'featured' => 'Featured',
         'spicy' => 'Spicy',
+        'details' => 'Details',
         'removeFromCart' => 'Remove dish from cart',
         'popular_title' => 'Popular Dishes',
 
@@ -382,6 +383,11 @@ return [
         'write_us' => 'Write to Us',
         'email_label' => 'Email',
         'email_hint' => 'We will reply as soon as possible',
+
+        'whatsapp_us' => 'Chat on WhatsApp',
+        'whatsapp_open' => 'Open chat',
+        'whatsapp_hint' => 'Quick reply within minutes',
+        'whatsapp_unavailable' => 'WhatsApp is currently unavailable',
 
         'form' => [
             'title' => 'Send Us a Message',

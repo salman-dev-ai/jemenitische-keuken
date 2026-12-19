@@ -5,6 +5,7 @@
     أطراف المسار تتلاشى بضبابية ناعمة (mask)، والبطاقات البعيدة عن المنتصف تميل ميلاً خفيفاً نحو المركز فيظهر المسار منحنياً.
     الاتجاه يراعي RTL و LTR فيبقى الانحناء متماثلاً، والتاج متمركز بإحداثيات فيزيائية لا تتأثر باللغة.
     يدعم السحب باللمس (سحبة قصيرة تنقل للتالي أو السابق) بدلاً من التمرير الأفقي القديم، ولا يعتمد على x-ref="track" فلا يتدخل centerActive في السلايدر الأب.
+    الوصف (text) مخفي في البداية، ويظهر عند الضغط على البطاقة النشطة كنص منزلق من أسفل الصورة فوقها دون تجاوز حجمها، وإن طال الوصف يظهر شريط تمرير داخلي. الضغط مرة أخرى يخفيه.
     حقول الشريحة: image, eyebrow, title, text, day, time, url.
     تعتمد على slides و activeSlide و goTo و next و previous و start من Alpine.js في السلايدر الأب.
 --}}
@@ -70,10 +71,12 @@
 
     <template x-for="i in m" :key="`card-${i}`">
         <article
-            {{-- لكل بطاقة: رقمها j في الحلقة، وشريحتها الأصلية (النسخ تعيد استخدام الشرائح بالتناوب) --}}
-            x-data="{ j: i - 1, orig: (i - 1) % n, slide: slides[(i - 1) % n] }"
+            {{-- لكل بطاقة: رقمها j في الحلقة، وشريحتها الأصلية (النسخ تعيد استخدام الشرائح بالتناوب)
+                 وexpanded لإظهار الوصف فوق الصورة عند الضغط على الشريحة النشطة --}}
+            x-data="{ j: i - 1, orig: (i - 1) % n, slide: slides[(i - 1) % n], expanded: false }"
+            x-effect="! isActive(j) && (expanded = false)"
             :style="cardStyle(j, getComputedStyle($el).direction === 'rtl')"
-            @click="goTo(orig)"
+            @click="isActive(j) ? (expanded = ! expanded) : goTo(orig)"
             :aria-current="isActive(j) ? 'true' : 'false'"
             :aria-hidden="j >= n ? 'true' : 'false'"
             :class="isActive(j)
@@ -97,6 +100,32 @@
 
                 <span x-show="slide.eyebrow" x-text="slide.eyebrow"
                     class="absolute start-3 top-3 max-w-[85%] rounded-2xl rounded-ss-lg bg-gradient-to-br from-[#7A1620] to-[#4A0D12] px-4 py-2 font-serif text-base font-bold leading-tight text-[#FFF9EE] shadow-lg ring-1 ring-[#D9B36B]/50 sm:text-xl"></span>
+
+                {{-- الوصف: لوحة تنزلق من أسفل الصورة فوقها عند الضغط، ارتفاعها لا يتجاوز الصورة، ويظهر شريط تمرير عمودي فقط إن طال النص (لا تمرير أفقي).
+                     @click.stop حتى لا يُغلق عند لمس النص، و@touchstart/@touchend.stop حتى لا يحرّك لمس اللوحة السلايدر الأفقي --}}
+                <div x-show="slide.text" @click.stop @touchstart.stop @touchend.stop
+                    :aria-hidden="isActive(j) && expanded ? 'false' : 'true'"
+                    :class="isActive(j) && expanded ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'"
+                    class="absolute inset-x-0 bottom-0 z-10 max-h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y rounded-t-2xl bg-gradient-to-t from-[#4A0D12]/95 via-[#4A0D12]/90 to-[#4A0D12]/80 ps-4 pe-14 pb-8 pt-4 shadow-[0_-8px_24px_-8px_rgba(0,0,0,0.5)] backdrop-blur-sm transition-all duration-500 ease-out [scrollbar-color:#D9B36B_transparent] [scrollbar-width:thin]">
+                    <p x-text="slide.text" class="whitespace-normal break-words text-sm leading-relaxed text-[#FFF9EE]"></p>
+                </div>
+
+                {{-- زر التفاصيل: يُعلم العميل بوجود نص إضافي، يظهر على البطاقة النشطة فقط، ويتحول إلى (×) عند فتح الوصف.
+                     النبضة الذهبية تلفت الانتباه وتتوقف عند الفتح --}}
+                <button type="button" x-show="isActive(j) && slide.text" x-transition.opacity
+                    @click.stop="expanded = ! expanded"
+                    :aria-expanded="expanded ? 'true' : 'false'"
+                    :aria-label="expanded ? '{{ __('إغلاق التفاصيل') }}' : '{{ __('عرض التفاصيل') }}'"
+                    class="absolute bottom-8 end-3 z-20 flex size-9 items-center justify-center rounded-full border border-[#D9B36B] bg-[#FFF9EE]/95 text-[#7A1620] shadow-lg backdrop-blur-sm transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9B36B]">
+                    <span x-show="! expanded" aria-hidden="true"
+                        class="absolute inset-0 animate-ping rounded-full bg-[#D9B36B]/50"></span>
+                    <span x-show="! expanded" class="relative">
+                        @svg('lucide-info', 'h-5 w-5', ['aria-hidden' => 'true'])
+                    </span>
+                    <span x-show="expanded" class="relative">
+                        @svg('lucide-x', 'h-5 w-5', ['aria-hidden' => 'true'])
+                    </span>
+                </button>
             </div>
 
             {{-- لوحة النص السفلية بحافة منحنية تتداخل مع الصورة --}}
@@ -119,8 +148,6 @@
 
                     <h3 class="font-serif text-lg font-bold text-[#7A1620]" :class="isActive(j) ? '' : 'truncate'"
                         x-text="slide.title"></h3>
-                    <p x-show="slide.text" x-text="slide.text" class="mt-1 text-sm text-[#4A0D12]/80"
-                        :class="isActive(j) ? '' : 'line-clamp-2'"></p>
                 </div>
 
                 {{-- زر الرابط الدائري يظهر فقط إن وُجد رابط للشريحة --}}

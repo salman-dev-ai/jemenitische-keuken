@@ -6,7 +6,6 @@
 @php
     $f = $footerLayout ?? [];
     extract($f, EXTR_SKIP);
-    $whatsappHref = (string) ($whatsappHref ?? ($f['whatsapp_href'] ?? ''));
 
     $seoPage = (string) (request()->route()?->getName() ?? 'home');
     $seoPage = in_array($seoPage, ['home', 'restaurant-info', 'delivery-zones'], true) ? $seoPage : 'home';
@@ -46,15 +45,6 @@
             loading="lazy" decoding="async" class="h-6 w-6 object-contain" />
         <span class="{{ $lbl }}">{{ __('messages.nav.delivery') }}</span>
     </a> -->
-
-    {{-- واتساب / WhatsApp --}}
-    @if ($whatsappHref !== '')
-        <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer"
-            class="{{ $btn }} border-[#25D366] bg-[#25D366] text-white shadow-md shadow-[#25D366]/30 hover:bg-[#1ebe5a]">
-           @svg('icon-whatsapp', 'h-6 w-6', ['aria-hidden' => 'true'])
-            <span class="{{ $lbl }}">{{ __('messages.nav.whatsapp') }}</span>
-        </a>
-    @endif
 
     {{-- محوّل اللغة / Language Switcher --}}
     <div class="relative shrink-0" x-data="{ open: false }">

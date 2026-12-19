@@ -131,6 +131,7 @@ return [
         'selectedDishes' => 'الأطباق المختارة للوليمة',
         'featured' => 'مميز',
         'spicy' => 'حار',
+        'details' => 'التفاصيل',
         'removeFromCart' => 'حذف الطبق من السلة',
 
         'popular_title' => 'الأطباق الأكثر طلبًا',
@@ -406,6 +407,11 @@ return [
         'write_us' => 'راسلنا',
         'email_label' => 'البريد الإلكتروني',
         'email_hint' => 'سنرد عليكم في أقرب وقت',
+
+        'whatsapp_us' => 'تواصل عبر واتساب',
+        'whatsapp_open' => 'افتح المحادثة',
+        'whatsapp_hint' => 'رد سريع خلال دقائق',
+        'whatsapp_unavailable' => 'واتساب غير متاح حالياً',
 
         'form' => [
             'title' => 'أرسل لنا رسالة',

@@ -4,6 +4,14 @@
     <div id="home" class="mt-2">
         <livewire:home-page />
     </div>
+    
+    {{-- Menu with cart section: أقسام الطعام في بداية الصفحة (أكورديون ينسدل لكل قسم) --}}
+    <section id="menu_with_cart">
+        <livewire:menu-with-cart />
+    </section>
+
+    <x-section-divider />
+
 
     <x-section-divider />
 
@@ -17,13 +25,6 @@
     {{-- Gallery section --}}
     <section id="gallery" class="py-10">
         <livewire:gallery-section />
-    </section>
-
-    <x-section-divider />
-
-    {{-- Menu with cart section --}}
-    <section id="menu_with_cart">
-        <livewire:menu-with-cart />
     </section>
 
     <x-section-divider />

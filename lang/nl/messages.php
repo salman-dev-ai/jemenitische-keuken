@@ -126,6 +126,7 @@ return [
         'selectedDishes' => 'Geselecteerde gerechten voor het feestmaal',
         'featured' => 'Aanbevolen',
         'spicy' => 'Pittig',
+        'details' => 'Details',
         'removeFromCart' => 'Gerecht uit winkelwagen verwijderen',
         'popular_title' => 'Populaire gerechten',   // nl — كما طلبت
 
@@ -381,6 +382,11 @@ return [
         'write_us' => 'Mail ons',
         'email_label' => 'E-mailadres',
         'email_hint' => 'Wij reageren zo snel mogelijk',
+
+        'whatsapp_us' => 'Chat via WhatsApp',
+        'whatsapp_open' => 'Open gesprek',
+        'whatsapp_hint' => 'Snel antwoord binnen enkele minuten',
+        'whatsapp_unavailable' => 'WhatsApp is momenteel niet beschikbaar',
 
         'form' => [
             'title' => 'Stuur ons een bericht',
