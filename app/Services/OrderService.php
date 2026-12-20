@@ -579,13 +579,75 @@ class OrderService
      */
     public function customerWhatsAppUrl(Order $order): ?string
     {
+        return $this->whatsAppUrl($order, $this->buildOrderStatusMessage($order));
+    }
+
+    /**
+     * ⏱️ رابط واتساب لإبلاغ العميل بوقت التجهيز المتوقع للطلب.
+     */
+    public function orderPrepWhatsAppUrl(Order $order): ?string
+    {
+        return $this->whatsAppUrl($order, $this->buildOrderPrepMessage($order));
+    }
+
+    /**
+     * ✅ رابط واتساب لإبلاغ العميل بأن الطلب أصبح جاهزاً فعلياً.
+     */
+    public function orderReadyWhatsAppUrl(Order $order): ?string
+    {
+        return $this->whatsAppUrl($order, $this->buildOrderReadyMessage($order));
+    }
+
+    /**
+     * 📲 بناء رابط wa.me موحّد لرسالة العميل.
+     */
+    protected function whatsAppUrl(Order $order, string $message): ?string
+    {
         $phone = $this->normalizeToInternational((string) $order->customer_phone);
 
         if ($phone === '') {
             return null;
         }
 
-        return 'https://wa.me/'.$phone.'?text='.rawurlencode($this->buildOrderStatusMessage($order));
+        return 'https://wa.me/'.$phone.'?text='.rawurlencode($message);
+    }
+
+    /**
+     * ⏱️ بناء نص رسالة وقت التجهيز المتوقع بلغة العميل.
+     *
+     * مثال:
+     *   Jemenitische Keuken
+     *   Your order is expected to be ready in approximately 30 minutes.
+     *   Thank you for your order!
+     */
+    public function buildOrderPrepMessage(Order $order): string
+    {
+        $locale = $this->resolveLocale($order->locale);
+        $minutes = (int) ($order->prep_minutes ?? 0);
+
+        return implode("\n", [
+            config('app.name'),
+            '',
+            __('messages.order_prep.whatsapp_ready_in', ['minutes' => $minutes], $locale),
+            '',
+            __('messages.order_prep.whatsapp_footer', [], $locale),
+        ]);
+    }
+
+    /**
+     * ✅ بناء نص رسالة جاهزية الطلب بلغة العميل.
+     */
+    public function buildOrderReadyMessage(Order $order): string
+    {
+        $locale = $this->resolveLocale($order->locale);
+
+        return implode("\n", [
+            config('app.name'),
+            '',
+            __('messages.order_prep.whatsapp_ready_now', [], $locale),
+            '',
+            __('messages.order_prep.whatsapp_footer', [], $locale),
+        ]);
     }
 
     /**

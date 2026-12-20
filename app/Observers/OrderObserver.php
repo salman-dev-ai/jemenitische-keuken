@@ -33,29 +33,67 @@ class OrderObserver
     }
 
     /**
-     * 📲 عند تغيير حالة الطلب إلى «مكتمل» أو «ملغى» — تنبيه المدير بزر إرسال تحديث واتساب.
+     * 📲 يبني إشعار واتساب للمدير حسب التغيير الحاصل:
+     *   1) تغيير حالة الطلب إلى «مكتمل» أو «ملغى».
+     *   2) تعيين/تعديل وقت التجهيز.
+     *   3) تعليم الطلب كجاهز (Mark as Ready).
      */
     public function updated(Order $order): void
     {
-        if (! $this->shouldPromptStatusMessage($order)) {
+        $service = app(OrderService::class);
+
+        if ($this->shouldPromptStatusMessage($order)) {
+            $this->promptCustomerWhatsApp(
+                $service->customerWhatsAppUrl($order),
+                __('messages.order_status.toast_title', [], self::ADMIN_LOCALE),
+                __('messages.order_status.toast_body', ['number' => $order->order_number], self::ADMIN_LOCALE),
+            );
+
+            return;
+        }
+
+        // ✅ الطلب عُلِّم كجاهز فعلياً (لا يحدث تلقائياً بانتهاء الوقت)
+        if ($order->wasChanged('ready_at') && $order->ready_at !== null) {
+            $this->promptCustomerWhatsApp(
+                $service->orderReadyWhatsAppUrl($order),
+                __('messages.order_prep.toast_ready_title', [], self::ADMIN_LOCALE),
+                __('messages.order_prep.toast_ready_body', ['number' => $order->order_number], self::ADMIN_LOCALE),
+            );
+
+            return;
+        }
+
+        // ⏱️ تعيين/تعديل وقت التجهيز المتوقع
+        if ($order->wasChanged('estimated_ready_at') && $order->estimated_ready_at !== null) {
+            $this->promptCustomerWhatsApp(
+                $service->orderPrepWhatsAppUrl($order),
+                __('messages.order_prep.toast_prep_title', [], self::ADMIN_LOCALE),
+                __('messages.order_prep.toast_prep_body', [
+                    'number' => $order->order_number,
+                    'minutes' => (int) ($order->prep_minutes ?? 0),
+                ], self::ADMIN_LOCALE),
+            );
+        }
+    }
+
+    /**
+     * 📲 يعرض إشعاراً للمدير يحوي زر إرسال رسالة واتساب للعميل.
+     */
+    protected function promptCustomerWhatsApp(?string $url, string $title, string $body): void
+    {
+        if ($url === null) {
             return;
         }
 
         try {
-            $url = app(OrderService::class)->customerWhatsAppUrl($order);
-
-            if ($url === null) {
-                return;
-            }
-
             FilamentNotification::make()
-                ->title(__('messages.order_status.toast_title', [], self::ADMIN_LOCALE))
-                ->body(__('messages.order_status.toast_body', ['number' => $order->order_number], self::ADMIN_LOCALE))
+                ->title($title)
+                ->body($body)
                 ->icon('lucide-message-circle')
                 ->success()
                 ->persistent()
                 ->actions([
-                    Action::make('send_whatsapp_order_status')
+                    Action::make('send_customer_whatsapp')
                         ->label(__('messages.order_status.send_action', [], self::ADMIN_LOCALE))
                         ->url($url)
                         ->openUrlInNewTab()

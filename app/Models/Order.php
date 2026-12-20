@@ -52,6 +52,11 @@ class Order extends Model
         // ─── لغة العميل وقت الطلب (لرسالة تحديث الحالة) ───
         'locale',
 
+        // ─── وقت التجهيز والجاهزية ───
+        'prep_minutes',
+        'estimated_ready_at',
+        'ready_at',
+
         // ─── عنوان التوصيل ───
         'delivery_address',
         'delivery_city',
@@ -94,6 +99,11 @@ class Order extends Model
             'tax' => 'decimal:2',
             'total' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+
+            // ─── وقت التجهيز والجاهزية ───
+            'prep_minutes' => 'integer',
+            'estimated_ready_at' => 'datetime',
+            'ready_at' => 'datetime',
         ];
     }
 
@@ -191,6 +201,14 @@ class Order extends Model
     public function taxableAmount(): float
     {
         return round((float) $this->subtotal - (float) $this->discount_amount, 2);
+    }
+
+    /**
+     * هل عُلِّم الطلب كجاهز فعلياً؟ (يُضبط يدوياً، لا تلقائياً بانتهاء الوقت)
+     */
+    public function isReady(): bool
+    {
+        return $this->ready_at !== null;
     }
 
     public function payments(): HasMany

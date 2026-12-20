@@ -139,5 +139,10 @@ test('the admin panel loads the new-order sound alert', function () {
     $this->get('/admin')
         ->assertOk()
         ->assertSee('fi-new-order-sound', false)
-        ->assertSee('sounds/new-order.wav', false);
+        ->assertSee('sounds/new-order.wav', false)
+        // نغمة متكررة (loop) تستمر حتى الإسكات اليدوي لا حتى انتهاء مدتها
+        ->assertSee('preload="auto" loop', false)
+        // زر إسكات التنبيه + مفتاح الحالة المحفوظة في المتصفح
+        ->assertSee('fi-new-order-silence', false)
+        ->assertSee('fi_new_order_alarm_active', false);
 });

@@ -5,14 +5,6 @@
         <livewire:home-page />
     </div>
     
-    {{-- Menu with cart section: أقسام الطعام في بداية الصفحة (أكورديون ينسدل لكل قسم) --}}
-    <section id="menu_with_cart">
-        <livewire:menu-with-cart />
-    </section>
-
-    <x-section-divider />
-
-
     <x-section-divider />
 
     {{-- Offers section --}}

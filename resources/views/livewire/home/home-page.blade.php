@@ -17,6 +17,11 @@
         'about' => $about ?? [],
     ])
 
+    {{-- قسم قائمة الطعام مع سلة الطلب: يظهر مباشرة تحت «من نحن» وقبل خيارات الطلب --}}
+    <section id="menu_with_cart">
+        <livewire:menu-with-cart />
+    </section>
+
     {{-- قسم خيارات الطلب: رأس القسم وبطاقات الطلب المولدة من البيانات --}}
     @include('livewire.home.order-options', [
         'orderOptions' => $orderOptions,

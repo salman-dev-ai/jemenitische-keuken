@@ -299,6 +299,16 @@ return [
         'whatsapp_footer' => 'Wij verwelkomen u graag opnieuw.',
     ],
 
+    'order_prep' => [
+        'toast_prep_title' => '⏱️ Bereidingstijd ingesteld',
+        'toast_prep_body' => 'Stuur de geschatte bereidingstijd van bestelling :number naar de klant via WhatsApp.',
+        'toast_ready_title' => '✅ Bestelling gereed gemeld',
+        'toast_ready_body' => 'Stuur de gereedmelding van bestelling :number naar de klant via WhatsApp.',
+        'whatsapp_ready_in' => 'Uw bestelling is naar verwachting over ongeveer :minutes minuten klaar.',
+        'whatsapp_ready_now' => 'Uw bestelling is nu klaar.',
+        'whatsapp_footer' => 'Bedankt voor uw bestelling!',
+    ],
+
     // ═══════════════════════════════════════════
     // 🖼️ Galerij
     // ═══════════════════════════════════════════

@@ -301,6 +301,16 @@ return [
         'whatsapp_footer' => 'We look forward to serving you again.',
     ],
 
+    'order_prep' => [
+        'toast_prep_title' => '⏱️ Order preparation time set',
+        'toast_prep_body' => 'Send the estimated preparation time for order :number to the customer on WhatsApp.',
+        'toast_ready_title' => '✅ Order marked as ready',
+        'toast_ready_body' => 'Send the readiness notice for order :number to the customer on WhatsApp.',
+        'whatsapp_ready_in' => 'Your order is expected to be ready in approximately :minutes minutes.',
+        'whatsapp_ready_now' => 'Your order is now ready.',
+        'whatsapp_footer' => 'Thank you for your order!',
+    ],
+
     // ═══════════════════════════════════════════
     // 🖼️ Gallery
     // ═══════════════════════════════════════════

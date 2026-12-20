@@ -13,8 +13,10 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -89,6 +91,21 @@ class OrdersTable
                     ->label('الوقت')
                     ->dateTime('H:i - Y-m-d')
                     ->sortable(),
+
+                // ⏱️ وقت الجاهزية المتوقع (يُحسب عند تحديد وقت التجهيز)
+                TextColumn::make('estimated_ready_at')
+                    ->label('الجاهزية المتوقعة')
+                    ->dateTime('H:i - Y-m-d')
+                    ->placeholder('لم يُحدد')
+                    ->color('info')
+                    ->sortable(),
+
+                // ✅ هل عُلِّم الطلب كجاهز فعلياً؟ (يدوي فقط، لا تلقائياً)
+                TextColumn::make('ready_at')
+                    ->label('الجاهزية')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => $state !== null ? 'جاهز' : 'قيد التحضير')
+                    ->color(fn ($state): string => $state !== null ? 'success' : 'gray'),
             ])->defaultSort('created_at', 'desc')
             // المطبخ يرى الطلب الإلكتروني فقط بعد الدفع
             ->modifyQueryUsing(fn (Builder $query) => $query->where(function (Builder $q): void {
@@ -140,6 +157,68 @@ class OrdersTable
 
                         $record->update($data);
                     }),
+
+                // ⏱️ تحديد/تعديل وقت التجهيز (30 / 60 / مخصص) — يحفظ ووقت الجاهزية المتوقع
+                Action::make('set_prep_time')
+                    ->label('وقت التجهيز')
+                    ->icon('lucide-timer')
+                    ->color('warning')
+                    ->fillForm(fn (Order $record): array => [
+                        'preset' => in_array($record->prep_minutes, [30, 60], true)
+                            ? (string) $record->prep_minutes
+                            : ($record->prep_minutes !== null ? 'custom' : '30'),
+                        'custom_minutes' => in_array($record->prep_minutes, [30, 60], true)
+                            ? null
+                            : $record->prep_minutes,
+                    ])
+                    ->schema([
+                        Select::make('preset')
+                            ->label('مدة التجهيز')
+                            ->options([
+                                '30' => '30 دقيقة',
+                                '60' => '60 دقيقة',
+                                'custom' => 'وقت مخصص (بالدقائق)',
+                            ])
+                            ->default('30')
+                            ->native(false)
+                            ->required()
+                            ->live(),
+
+                        TextInput::make('custom_minutes')
+                            ->label('عدد الدقائق')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(600)
+                            ->visible(fn (Get $get): bool => $get('preset') === 'custom')
+                            ->required(fn (Get $get): bool => $get('preset') === 'custom'),
+                    ])
+                    ->action(function (Order $record, array $data): void {
+                        $minutes = $data['preset'] === 'custom'
+                            ? (int) $data['custom_minutes']
+                            : (int) $data['preset'];
+
+                        // الحفظ يُطلق OrderObserver::updated → إشعار واتساب للمدير
+                        $record->update([
+                            'prep_minutes' => $minutes,
+                            'estimated_ready_at' => now()->addMinutes($minutes),
+                        ]);
+                    }),
+
+                // ✅ إبلاغ العميل أن الطلب أصبح جاهزاً فعلياً (لا يحدث تلقائياً)
+                Action::make('mark_as_ready')
+                    ->label('طلب جاهز (Mark as Ready)')
+                    ->icon('lucide-bell-ring')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn (?Order $record): bool => $record !== null
+                        && $record->ready_at === null
+                        && ! in_array($record->status, [OrderStatus::COMPLETED, OrderStatus::CANCELLED], true)
+                        && app(OrderService::class)->orderReadyWhatsAppUrl($record) !== null)
+                    ->action(function (Order $record): void {
+                        $record->update(['ready_at' => now()]);
+                    }),
+
                 // زر الاسترداد
                 Action::make('refund')
                     ->label('استرداد')
