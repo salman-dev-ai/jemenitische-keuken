@@ -1,5 +1,11 @@
 <x-layouts.app :settings="$settings">
 
+
+    {{-- قسم قائمة الطعام مع سلة الطلب --}}
+    <section id="menu_with_cart">
+        <livewire:menu-with-cart />
+    </section>
+
     {{-- Home section --}}
     <div id="home" class="mt-2">
         <livewire:home-page />

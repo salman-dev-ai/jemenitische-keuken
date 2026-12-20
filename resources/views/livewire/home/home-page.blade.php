@@ -9,6 +9,11 @@
 
     <div class="relative">
 
+    {{-- قسم قائمة الطعام مع سلة الطلب: انتقل إلى welcome.blade.php كأول قسم --}}
+    {{-- <section id="menu_with_cart">
+        <livewire:menu-with-cart />
+    </section> --}}
+
     {{-- قسم الهيرو: سلايدر تلقائي للصور مع النص المتحرك وأزرار التنقل والمؤشرات --}}
     @include('livewire.home.hero-carousel', [
         'slides' => $slides,
@@ -17,10 +22,6 @@
         'about' => $about ?? [],
     ])
 
-    {{-- قسم قائمة الطعام مع سلة الطلب: يظهر مباشرة تحت «من نحن» وقبل خيارات الطلب --}}
-    <section id="menu_with_cart">
-        <livewire:menu-with-cart />
-    </section>
 
     {{-- قسم خيارات الطلب: رأس القسم وبطاقات الطلب المولدة من البيانات --}}
     @include('livewire.home.order-options', [

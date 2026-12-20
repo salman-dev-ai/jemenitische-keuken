@@ -1,20 +1,30 @@
 {{--
     شبكة الأطباق — تُرسَم كل الأطباق مرة واحدة والفلترة تتم في المتصفح (x-show)،
     لذلك تغيير القسم فوري تماماً.
-    يتطلب computed property في المكوّن:  $this->menuItems  (كل الأطباق المتاحة مع category) — انظر الملاحظات.
+
+    المتطلبات:
+    - computed property في المكوّن: $this->menuItems (كل الأطباق المتاحة مع علاقة category).
+    - computed property: $this->categories و $this->freeDrinkCatalog.
+    - المتغير `selected` (القسم المختار) يأتي من x-data في عنصر أب (شريط الأقسام)،
+      وAlpine يورّثه تلقائياً لهذا المكوّن.
+    - كل بطاقة في menu-item-card يجب أن تحتوي x-show تعتمد على `selected`.
 --}}
 @php
+    $menuItems = $this->menuItems;
+
     $categoryNames = $this->categories->pluck('localized_name', 'slug');
-    $itemCounts = $this->menuItems->groupBy(fn ($i) => $i->category->slug)->map->count();
-        $freeDrinkItems = $this->freeDrinkCatalog['items'];
+    $itemCounts    = $menuItems->groupBy(fn ($item) => $item->category->slug)->map->count();
+    $freeDrinkItems = $this->freeDrinkCatalog['items'];
 @endphp
 
 <div class="col-span-1 lg:col-span-9"
     x-data="{
         names: @js($categoryNames),
         counts: @js($itemCounts),
-        total: {{ $this->menuItems->count() }},
-        get visible() { return this.selected === 'all' ? this.total : (this.counts[this.selected] ?? 0); },
+        total: @js($menuItems->count()),
+        get visible() {
+            return this.selected === 'all' ? this.total : (this.counts[this.selected] ?? 0);
+        },
     }">
 
     {{-- عنوان القسم الحالي --}}
@@ -24,15 +34,20 @@
             @svg('lucide-utensils', 'w-5 h-5', ['x-show' => "selected !== 'all'", 'aria-hidden' => 'true'])
             <span x-text="selected === 'all' ? @js(__('messages.menu.all')) : (names[selected] ?? @js(__('messages.menu.dishes')))"></span>
         </h3>
-        <span class="text-xs font-bold text-stone-500 bg-stone-100 px-3 py-1 rounded-full">
+
+        <span class="text-xs font-bold text-stone-500 bg-stone-100 px-3 py-1 rounded-full" aria-live="polite">
             <span x-text="visible"></span>
             {{ trans_choice('messages.menu.dishes', 2) }}
         </span>
     </div>
 
-    <div class="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        @foreach ($this->menuItems as $item)
-            @include('livewire.menu.menu-item-card', ['item' => $item, 'freeDrinkItems' => $freeDrinkItems])        @endforeach
+    <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach ($menuItems as $item)
+            @include('livewire.menu.menu-item-card', [
+                'item' => $item,
+                'freeDrinkItems' => $freeDrinkItems,
+            ])
+        @endforeach
 
         {{-- حالة فارغة --}}
         <div x-show="visible === 0" x-cloak
