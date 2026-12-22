@@ -145,10 +145,10 @@
                 x-transition:leave="transition duration-150 ease-in motion-reduce:transition-none"
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
-                class="absolute {{ $anchor }} top-full z-40 mt-3 flex w-full origin-top flex-col overflow-hidden rounded-3xl border border-t-4 border-amber-300/60 border-t-amber-400 bg-white shadow-2xl shadow-[#2C0D0A]/30 ring-1 ring-black/5 max-h-[min(40rem,calc(100dvh_-_12rem))] lg:w-[calc(200%_+_1rem)]">
+                class="absolute {{ $anchor }} top-full z-40 mt-3 w-full origin-top overflow-clip rounded-3xl border border-t-4 border-amber-300/60 border-t-amber-400 bg-white shadow-2xl shadow-[#2C0D0A]/30 ring-1 ring-black/5 lg:w-[calc(200%_+_1rem)]">
 
                 {{-- شريط ثابت: اسم القسم + العدد + إغلاق --}}
-                <div class="flex shrink-0 items-center justify-between gap-3 border-b border-stone-100 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+                <div class="sticky top-24 z-10 flex items-center justify-between gap-3   border-b border-stone-100 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
                     <div class="flex min-w-0 items-center gap-2">
                         @svg('lucide-utensils', 'h-4 w-4 shrink-0 text-amber-600', ['aria-hidden' => 'true'])
                         <span class="truncate text-sm font-black text-[#2C0D0A]">{{ $category->localized_name }}</span>
@@ -163,8 +163,8 @@
                     </button>
                 </div>
 
-                {{-- المحتوى القابل للتمرير --}}
-                <div class="overflow-y-auto overscroll-contain bg-gradient-to-b from-amber-50/70 to-stone-50 p-4 sm:p-6">
+                {{-- المحتوى: يتمدد بحسب عدد الأطباق، والتمرير للصفحة كلها --}}
+                <div class="bg-gradient-to-b from-amber-50/70 to-stone-50 p-4 sm:p-6">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                         @forelse ($items as $item)
                             @include('livewire.menu.menu-item-card', [

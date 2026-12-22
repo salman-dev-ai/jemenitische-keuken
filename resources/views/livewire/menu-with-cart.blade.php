@@ -15,7 +15,7 @@
         isCartOpen: $wire.$entangle('isCartModalOpen'),
     }"
     x-effect="document.body.classList.toggle('overflow-hidden', isCartOpen)"
-    class="py-10 bg-[#FAF6F0] text-[#2C1810] relative overflow-hidden border-b border-[#E8DFD3]">
+    class="py-10 bg-[#FAF6F0] text-[#2C1810] relative border-b border-[#E8DFD3]">
 
     <div class="w-full mx-auto px-4 sm:px-6 lg:px-8">
         @include('livewire.menu.header')
