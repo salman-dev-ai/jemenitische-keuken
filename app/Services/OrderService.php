@@ -61,6 +61,7 @@ class OrderService
     public function __construct(
         private readonly CouponService $couponService,
         private readonly PricingService $pricingService,
+        private readonly OrderNotificationService $notifications,
     ) {}
 
     // ══════════════════════════════════════════════════════════════
@@ -281,7 +282,8 @@ class OrderService
         $data['payment_status'] = $this->resolvePaymentStatus($orderData['payment_status'] ?? null);
 
         // 🌐 لغة العميل وقت الطلب — لاختيار لغة رسالة تحديث الحالة لاحقاً
-        $data['locale'] = $this->resolveLocale($orderData['locale'] ?? app()->getLocale());
+        //    (مصدر واحد للتحقق من اللغات المدعومة في OrderNotificationService)
+        $data['locale'] = $this->notifications->resolveLocaleFor($orderData['locale'] ?? app()->getLocale());
 
         return $data;
     }
@@ -570,6 +572,8 @@ class OrderService
 
     // ══════════════════════════════════════════════════════════════
     // 📲 تحديث حالة الطلب عبر واتساب (Click-to-chat)
+    //
+    // ⚠️ إشعارات «وقت التجهيز» و«جاهز» مركزية في OrderNotificationService.
     // ══════════════════════════════════════════════════════════════
 
     /**
@@ -579,75 +583,7 @@ class OrderService
      */
     public function customerWhatsAppUrl(Order $order): ?string
     {
-        return $this->whatsAppUrl($order, $this->buildOrderStatusMessage($order));
-    }
-
-    /**
-     * ⏱️ رابط واتساب لإبلاغ العميل بوقت التجهيز المتوقع للطلب.
-     */
-    public function orderPrepWhatsAppUrl(Order $order): ?string
-    {
-        return $this->whatsAppUrl($order, $this->buildOrderPrepMessage($order));
-    }
-
-    /**
-     * ✅ رابط واتساب لإبلاغ العميل بأن الطلب أصبح جاهزاً فعلياً.
-     */
-    public function orderReadyWhatsAppUrl(Order $order): ?string
-    {
-        return $this->whatsAppUrl($order, $this->buildOrderReadyMessage($order));
-    }
-
-    /**
-     * 📲 بناء رابط wa.me موحّد لرسالة العميل.
-     */
-    protected function whatsAppUrl(Order $order, string $message): ?string
-    {
-        $phone = $this->normalizeToInternational((string) $order->customer_phone);
-
-        if ($phone === '') {
-            return null;
-        }
-
-        return 'https://wa.me/'.$phone.'?text='.rawurlencode($message);
-    }
-
-    /**
-     * ⏱️ بناء نص رسالة وقت التجهيز المتوقع بلغة العميل.
-     *
-     * مثال:
-     *   Jemenitische Keuken
-     *   Your order is expected to be ready in approximately 30 minutes.
-     *   Thank you for your order!
-     */
-    public function buildOrderPrepMessage(Order $order): string
-    {
-        $locale = $this->resolveLocale($order->locale);
-        $minutes = (int) ($order->prep_minutes ?? 0);
-
-        return implode("\n", [
-            config('app.name'),
-            '',
-            __('messages.order_prep.whatsapp_ready_in', ['minutes' => $minutes], $locale),
-            '',
-            __('messages.order_prep.whatsapp_footer', [], $locale),
-        ]);
-    }
-
-    /**
-     * ✅ بناء نص رسالة جاهزية الطلب بلغة العميل.
-     */
-    public function buildOrderReadyMessage(Order $order): string
-    {
-        $locale = $this->resolveLocale($order->locale);
-
-        return implode("\n", [
-            config('app.name'),
-            '',
-            __('messages.order_prep.whatsapp_ready_now', [], $locale),
-            '',
-            __('messages.order_prep.whatsapp_footer', [], $locale),
-        ]);
+        return $this->notifications->urlForMessage($order, $this->buildOrderStatusMessage($order));
     }
 
     /**
@@ -657,7 +593,7 @@ class OrderService
      */
     public function buildOrderStatusMessage(Order $order): string
     {
-        $locale = $this->resolveLocale($order->locale);
+        $locale = $this->notifications->localeFor($order);
         $statusValue = $order->status instanceof OrderStatus
             ? $order->status->value
             : (string) $order->status;
@@ -698,44 +634,5 @@ class OrderService
         $lines[] = __('messages.order_status.whatsapp_footer', [], $locale);
 
         return implode("\n", $lines);
-    }
-
-    /**
-     * 🌐 تحديد لغة الرسالة: تُقبل اللغة إن كانت مدعومة، وإلا تُستخدم اللغة الافتراضية.
-     */
-    protected function resolveLocale(mixed $locale): string
-    {
-        $supported = (array) config('locales.supported', ['nl', 'en', 'ar']);
-
-        if (is_string($locale) && in_array($locale, $supported, true)) {
-            return $locale;
-        }
-
-        return (string) config('locales.default', 'nl');
-    }
-
-    /**
-     * 📞 تحويل رقم الهاتف إلى صيغة دولية (بدون +) صالحة لرابط wa.me.
-     */
-    protected function normalizeToInternational(string $phone): string
-    {
-        $digits = (string) preg_replace('/\D+/', '', trim($phone));
-
-        if ($digits === '') {
-            return '';
-        }
-
-        // صيغة دولية مكتوبة بـ 00
-        if (str_starts_with($digits, '00')) {
-            return substr($digits, 2);
-        }
-
-        // رقم يمني محلي: 7XXXXXXXX أو 07XXXXXXXX → 9677XXXXXXXX
-        if (preg_match('/^0?7\d{8}$/', $digits) === 1) {
-            return '967'.ltrim($digits, '0');
-        }
-
-        // أي رقم آخر يُترك كما هو (يُفترض أنه يبدأ بمفتاح الدولة)
-        return $digits;
     }
 }

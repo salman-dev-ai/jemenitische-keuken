@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Notifications\NewOrderPlaced;
 use App\Observers\Concerns\NotifiesAdmins;
+use App\Services\OrderNotificationService;
 use App\Services\OrderService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
@@ -33,10 +34,12 @@ class OrderObserver
     }
 
     /**
-     * 📲 يبني إشعار واتساب للمدير حسب التغيير الحاصل:
+     * 📲 يبني إشعار إرسال للعميل حسب التغيير الحاصل:
      *   1) تغيير حالة الطلب إلى «مكتمل» أو «ملغى».
-     *   2) تعيين/تعديل وقت التجهيز.
-     *   3) تعليم الطلب كجاهز (Mark as Ready).
+     *   2) تعليم الطلب كجاهز (Mark as Ready).
+     *   3) تعيين/تعديل وقت التجهيز.
+     *
+     * 🌐 نص الرسالة يُبنى من OrderNotificationService بلغة الطلب المحفوظة.
      */
     public function updated(Order $order): void
     {
@@ -52,28 +55,40 @@ class OrderObserver
             return;
         }
 
-        // ✅ الطلب عُلِّم كجاهز فعلياً (لا يحدث تلقائياً بانتهاء الوقت)
-        if ($order->wasChanged('ready_at') && $order->ready_at !== null) {
-            $this->promptCustomerWhatsApp(
-                $service->orderReadyWhatsAppUrl($order),
-                __('messages.order_prep.toast_ready_title', [], self::ADMIN_LOCALE),
-                __('messages.order_prep.toast_ready_body', ['number' => $order->order_number], self::ADMIN_LOCALE),
-            );
+        $event = $this->resolveNotificationEvent($order);
 
+        if ($event === null) {
             return;
         }
 
-        // ⏱️ تعيين/تعديل وقت التجهيز المتوقع
-        if ($order->wasChanged('estimated_ready_at') && $order->estimated_ready_at !== null) {
-            $this->promptCustomerWhatsApp(
-                $service->orderPrepWhatsAppUrl($order),
-                __('messages.order_prep.toast_prep_title', [], self::ADMIN_LOCALE),
-                __('messages.order_prep.toast_prep_body', [
-                    'number' => $order->order_number,
-                    'minutes' => (int) ($order->prep_minutes ?? 0),
-                ], self::ADMIN_LOCALE),
-            );
+        $notifier = app(OrderNotificationService::class);
+        $payload = $notifier->notificationPayload($order, $event, self::ADMIN_LOCALE);
+
+        // لا رقم صالح ⇒ لا رابط إرسال. أو إشعار مكرّر خلال النافذة ⇒ يُتجاهل.
+        if ($payload === null || ! $notifier->shouldNotify($order, $event)) {
+            return;
         }
+
+        $this->promptCustomerWhatsApp($payload['url'], $payload['title'], $payload['body']);
+    }
+
+    /**
+     * 🎯 الحدث المستحق لإشعار العميل: الجاهزية أولاً (أهم)، ثم وقت التجهيز.
+     *
+     * الجاهزية تُضبط يدوياً فقط بزر «Mark as Ready»، ولا تتحقّق تلقائياً
+     * بانتهاء الوقت المقدّر.
+     */
+    protected function resolveNotificationEvent(Order $order): ?string
+    {
+        if ($order->wasChanged('ready_at') && $order->ready_at !== null) {
+            return OrderNotificationService::EVENT_READY;
+        }
+
+        if ($order->wasChanged('estimated_ready_at') && $order->estimated_ready_at !== null) {
+            return OrderNotificationService::EVENT_PREP_TIME;
+        }
+
+        return null;
     }
 
     /**

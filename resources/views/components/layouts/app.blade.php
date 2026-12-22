@@ -46,6 +46,9 @@
     {{-- بانر تثبيت التطبيق (PWA) --}}
     @include('components.layouts.partials.pwa-install')
 
+    {{-- مؤشر حالة الاتصال بالشبكة (ظاهر في كل صفحات الموقع) --}}
+    @include('components.layouts.partials.connection-status')
+
     {{-- نافذة التأكيد الأنيقة (بديل wire:confirm) --}}
     @include('components.layouts.partials.confirm')
 

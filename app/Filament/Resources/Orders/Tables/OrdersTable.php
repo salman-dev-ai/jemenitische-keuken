@@ -7,6 +7,7 @@ use App\Enums\OrderType;
 use App\Enums\PaymentAttemptStatus;
 use App\Exceptions\PaymentException;
 use App\Models\Order;
+use App\Services\OrderNotificationService;
 use App\Services\OrderService;
 use App\Services\Payments\PayProService;
 use Filament\Actions\Action;
@@ -214,7 +215,7 @@ class OrdersTable
                     ->visible(fn (?Order $record): bool => $record !== null
                         && $record->ready_at === null
                         && ! in_array($record->status, [OrderStatus::COMPLETED, OrderStatus::CANCELLED], true)
-                        && app(OrderService::class)->orderReadyWhatsAppUrl($record) !== null)
+                        && app(OrderNotificationService::class)->whatsAppUrl($record, OrderNotificationService::EVENT_READY) !== null)
                     ->action(function (Order $record): void {
                         $record->update(['ready_at' => now()]);
                     }),

@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Orders\Pages;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
-use App\Services\OrderService;
+use App\Services\OrderNotificationService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
@@ -100,7 +100,7 @@ class EditOrder extends EditRecord
                 ->visible(fn (?Order $record): bool => $record !== null
                     && $record->ready_at === null
                     && ! in_array($record->status, [OrderStatus::COMPLETED, OrderStatus::CANCELLED], true)
-                    && app(OrderService::class)->orderReadyWhatsAppUrl($record) !== null)
+                    && app(OrderNotificationService::class)->whatsAppUrl($record, OrderNotificationService::EVENT_READY) !== null)
                 ->action(function (Order $record): void {
                     $record->update(['ready_at' => now()]);
                 }),

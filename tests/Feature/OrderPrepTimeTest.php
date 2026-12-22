@@ -4,7 +4,7 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Models\Order;
 use App\Models\User;
-use App\Services\OrderService;
+use App\Services\OrderNotificationService;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -109,12 +109,13 @@ test('يبني رسالة وقت التجهيز بلغة العميل', function
         'prep_minutes' => 30,
     ]);
 
-    $message = app(OrderService::class)->buildOrderPrepMessage($order);
+    $message = app(OrderNotificationService::class)
+        ->message($order, OrderNotificationService::EVENT_PREP_TIME);
 
     expect($message)
-        ->toContain('Jemenitische Keuken')
-        ->toContain('approximately 30 minutes')
-        ->toContain('Thank you for your order!');
+        ->toContain('Hello! The estimated preparation time for your order is 30 minutes.')
+        ->toContain('We will notify you as soon as your order is ready.')
+        ->toContain('Thank you for ordering from our restaurant.');
 });
 
 test('يبني رسالة الجاهزية بلغة العميل', function () {
@@ -124,9 +125,12 @@ test('يبني رسالة الجاهزية بلغة العميل', function () {
         'ready_at' => now(),
     ]);
 
-    $message = app(OrderService::class)->buildOrderReadyMessage($order);
+    $message = app(OrderNotificationService::class)
+        ->message($order, OrderNotificationService::EVENT_READY);
 
-    expect($message)->toContain('nu klaar');
+    expect($message)
+        ->toContain('Hallo! Uw bestelling is nu klaar.')
+        ->toContain('U kunt deze ophalen.');
 });
 
 test('يبني رابط واتساب برقم يمني دولي لرسالة وقت التجهيز', function () {
@@ -136,10 +140,11 @@ test('يبني رابط واتساب برقم يمني دولي لرسالة و�
         'prep_minutes' => 60,
     ]);
 
-    $url = app(OrderService::class)->orderPrepWhatsAppUrl($order);
+    $url = app(OrderNotificationService::class)
+        ->whatsAppUrl($order, OrderNotificationService::EVENT_PREP_TIME);
 
     expect($url)->toStartWith('https://wa.me/967771924870?text=');
-    expect(prepWhatsAppMessageFrom($url))->toContain('approximately 60 minutes');
+    expect(prepWhatsAppMessageFrom($url))->toContain('is 60 minutes.');
 });
 
 test('يُرجع null لرابط وقت التجهيز عند رقم غير صالح', function () {
@@ -148,5 +153,6 @@ test('يُرجع null لرابط وقت التجهيز عند رقم غير صا
         'locale' => 'en',
     ]);
 
-    expect(app(OrderService::class)->orderPrepWhatsAppUrl($order))->toBeNull();
+    expect(app(OrderNotificationService::class)
+        ->whatsAppUrl($order, OrderNotificationService::EVENT_PREP_TIME))->toBeNull();
 });
