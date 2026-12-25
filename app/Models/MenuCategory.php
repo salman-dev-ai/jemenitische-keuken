@@ -62,60 +62,36 @@ class MenuCategory extends Model
 
     public function getLocalizedNameAttribute(): string
     {
-        // return $this->getTranslation(
-        //     'name',
-        //     app()->getLocale(),
-        //     true,
-        // ) ?: '—';
-
-        $locale = app()->getLocale();
-
-        // استخدام getTranslation من Spatie لجلب النص بلغة محددة
-        $translation = $this->getTranslation('name', $locale, false);
-
-        // إذا وجدت الترجمة باللغة الحالية
-        if (! empty($translation) && is_string($translation)) {
-            return $translation;
-        }
-
-        // Fallback: جرب الإنجليزية
-        $englishTranslation = $this->getTranslation('name', 'en', false);
-        if (! empty($englishTranslation) && is_string($englishTranslation)) {
-            return $englishTranslation;
-        }
-
-        return 'غير محدد';
+        return $this->resolveLocalizedValue('name') ?? '—';
     }
 
     public function getLocalizedDescriptionAttribute(): ?string
     {
-        // if (blank($this->getRawOriginal('description'))) {
-        //     return null;
-        // }
+        return $this->resolveLocalizedValue('description');
+    }
 
-        // return $this->getTranslation(
-        //     'description',
-        //     app()->getLocale(),
-        //     true,
-        // ) ?: null;
+    /**
+     * Resolve a translatable attribute (name/description) for the active locale,
+     * falling back to English. Tolerates values stored as a nested translations
+     * map (e.g. {"ar":..,"en":..,"nl":..}) instead of a plain string.
+     */
+    private function resolveLocalizedValue(string $key): ?string
+    {
+        $translations = $this->getTranslations($key);
 
-        $locale = app()->getLocale();
+        foreach ([app()->getLocale(), 'en'] as $locale) {
+            $value = $translations[$locale] ?? null;
 
-        // استخدام getTranslation من Spatie لجلب النص بلغة محددة
-        $translation = $this->getTranslation('description', $locale, false);
+            if (is_array($value)) {
+                $value = $value[$locale] ?? $value['en'] ?? null;
+            }
 
-        // إذا وجدت الترجمة باللغة الحالية
-        if (! empty($translation) && is_string($translation)) {
-            return $translation;
+            if (is_string($value) && trim($value) !== '') {
+                return $value;
+            }
         }
 
-        // Fallback: جرب الإنجليزية
-        $englishTranslation = $this->getTranslation('description', 'en', false);
-        if (! empty($englishTranslation) && is_string($englishTranslation)) {
-            return $englishTranslation;
-        }
-
-        return 'غير محدد';
+        return null;
     }
 
     /**
